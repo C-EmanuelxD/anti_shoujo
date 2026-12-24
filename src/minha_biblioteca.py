@@ -55,16 +55,6 @@ def remover(id_anilist):
         return con.execute("DELETE FROM adicionadas WHERE id_anilist = ?", (id_anilist,)).rowcount > 0
 
 
-def entregar():
-    """Tira daqui o que já chegou ao Mihon.
-
-    Sem isto, uma obra removida depois no Mihon seria enviada a ele de novo.
-    """
-    with banco.abrir(escrever=True) as con:
-        con.execute("DELETE FROM adicionadas WHERE id_anilist IN"
-                    " (SELECT id_anilist FROM obras WHERE na_biblioteca AND id_anilist IS NOT NULL)")
-
-
 def como_itens():
     """No mesmo formato das obras do backup, como "a ler"."""
     return [{"titulo": biblioteca.nome_exibido(o), "descricao": o["description"] or "", "generos": o["genres"],

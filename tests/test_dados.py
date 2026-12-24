@@ -1,5 +1,6 @@
 import json
 
+import numpy as np
 import pytest
 import requests
 
@@ -116,6 +117,29 @@ def test_cache_retoma_sem_buscar(tmp_path, monkeypatch):
     assert md.com_cache("p", lambda: {"a": 1}) == ({"a": 1}, False)
     assert md.com_cache("p", lambda: pytest.fail("não devia buscar")) == ({"a": 1}, True)
     assert json.loads((tmp_path / "p.json").read_text()) == {"a": 1}
+
+
+def test_parar_no_meio_nao_estraga_o_arquivo(tmp_path):
+    arquivo = tmp_path / "a.json"
+    arquivo.write_text("inteiro", encoding="utf-8")
+    with pytest.raises(KeyboardInterrupt), md.gravacao_segura(arquivo) as tmp:
+        tmp.write_text("met", encoding="utf-8")
+        raise KeyboardInterrupt
+    assert arquivo.read_text(encoding="utf-8") == "inteiro" and list(tmp_path.iterdir()) == [arquivo]
+
+
+def test_cache_de_embeddings_cresce_sem_recalcular(tmp_path, monkeypatch):
+    import modelo
+    pedidos = []
+
+    def gerar(textos):
+        pedidos.extend(textos)
+        return np.array([[len(t), 1.0] for t in textos])
+    monkeypatch.setattr(modelo, "CACHE_EMBEDDINGS", tmp_path / "cache" / "e.npz")
+    monkeypatch.setattr(modelo, "gerar_embeddings", gerar)
+    modelo.embeddings_com_cache(["a", "bb"])
+    assert modelo.embeddings_com_cache(["ccc", "a"]).tolist() == [[3, 1], [1, 1]]
+    assert pedidos == ["a", "bb", "ccc"] and len(list((tmp_path / "cache").iterdir())) == 1
 
 
 def test_base_liga_titulos_que_a_anilist_nao_acha(tmp_path):

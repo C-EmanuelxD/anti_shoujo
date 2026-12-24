@@ -45,6 +45,14 @@ def test_cache_novas_tentativas_e_chave_fora_do_endereco(rede):
     assert all("segredo" not in url and h["x-goog-api-key"] == "segredo" for url, _, h in pedidos)
 
 
+def test_cache_cortado_pergunta_de_novo(rede, tmp_path):
+    rede[0].extend([certo([1]), certo([2])])
+    gemini.perguntar("i", "c", {})
+    guardado, = tmp_path.iterdir()  # nenhum temporário fica para trás
+    guardado.write_text("[1", encoding="utf-8")
+    assert gemini.perguntar("i", "c", {}) == [2] == gemini.perguntar("i", "c", {})
+
+
 def test_cota_do_dia_nao_insiste_e_a_do_minuto_sim(rede):
     fila, pedidos = rede
     fila.append(cota("GenerateRequestsPerDayPerProjectPerModel-FreeTier"))

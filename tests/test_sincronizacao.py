@@ -27,6 +27,9 @@ def anilist(id):
             "countryOfOrigin": "KR", "coverImage": {"medium": "c"}, "description": "d", "genres": [], "tags": []}
 
 
+montar_de_verdade = gosto.montar_se_mudou
+
+
 @pytest.fixture
 def mundo(monkeypatch, tmp_path):
     monkeypatch.setattr(biblioteca.banco, "BANCO", tmp_path / "biblioteca.db")
@@ -140,6 +143,48 @@ def test_backup_antigo_nao_desfaz_a_sincronizacao(mundo, monkeypatch, tmp_path):
     monkeypatch.setattr(biblioteca, "backup_mais_recente", lambda: novo)
     assert biblioteca.atualizar() is True
     assert linhas() == {"A": ("mihon", "D"), "B": ("fora_do_mihon", "B")}
+
+
+def chega_backup(monkeypatch, pasta, dia, *obras):
+    arquivo = pasta / f"app.mihon_2026-01-{dia:02d}_10-00.tachibk"
+    arquivo.write_bytes(b"x")
+    monkeypatch.setattr(biblioteca, "backup_mais_recente", lambda: arquivo)
+    monkeypatch.setattr(biblioteca, "ler_backup", lambda a: [{**o, "nota": None, "descricao": "", "generos": []} for o in obras])
+    return servidor.app.test_client().post("/biblioteca/atualizar")
+
+
+def test_removida_no_mihon_nao_volta_pelo_backup(mundo, monkeypatch, tmp_path):
+    a, b = do_app("A", ["a ler"], 1), do_app("B", ["a ler"], 2)
+    chega_backup(monkeypatch, tmp_path, 1, a)
+    minha_biblioteca.adicionar(2)
+    minha_biblioteca.adicionar(3)
+    chega_backup(monkeypatch, tmp_path, 2, a, b)
+    # Bancos de antes da correção ainda têm a obra que já chegou.
+    with biblioteca.banco.abrir(escrever=True) as con:
+        biblioteca.banco.adicionar(con, anilist(2))
+    chega_backup(monkeypatch, tmp_path, 3, a)
+    assert minha_biblioteca.situacoes() == {1: "mihon", 3: "pagina"}  # a 3 nunca chegou: continua na fila
+    assert [o["id_anilist"] for o in sinc.para_adicionar()] == [3]
+
+
+def test_sem_catalogo_a_biblioteca_e_salva_com_aviso(mundo, monkeypatch, tmp_path):
+    monkeypatch.setattr(gosto, "montar_se_mudou", montar_de_verdade)
+    monkeypatch.setattr(gosto, "CANDIDATAS", tmp_path / "nada.json")
+    monkeypatch.setattr(gosto, "SORTEIO", tmp_path / "sorteio.json")
+    r = chega_backup(monkeypatch, tmp_path, 1, do_app("A", ["S"], 1))
+    assert r.status_code == 200 and r.get_json()["atualizada"] is True
+    assert "candidatas.py" in r.get_json()["aviso"] and str(tmp_path) not in r.get_json()["aviso"]
+    assert list(linhas()) == ["A"]
+    enviar(do_app("A", ["S"], 1), do_app("B", ["S"], 2))
+    assert "está em dia" in sinc.situacao()["erro"] and set(linhas()) == {"A", "B"}
+
+
+def test_outra_falha_no_sorteio_nao_esconde_a_biblioteca(mundo, monkeypatch, tmp_path):
+    def quebrar():
+        raise ValueError("interno")
+    monkeypatch.setattr(gosto, "montar_se_mudou", quebrar)
+    r = chega_backup(monkeypatch, tmp_path, 1, do_app("A", ["S"], 1))
+    assert r.status_code == 200 and "interno" not in r.get_json()["aviso"] and list(linhas()) == ["A"]
 
 
 def test_perfil_so_muda_com_o_que_pesa(mundo):

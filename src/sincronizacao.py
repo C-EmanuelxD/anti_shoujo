@@ -152,12 +152,12 @@ def receber(corpo):
 # --- Processamento -----------------------------------------------------------
 
 def _processar(recebido):
+    """Devolve um aviso se a biblioteca foi salva, mas o sorteio não."""
     if biblioteca.situacao()["backup"] != recebido["marca"]:
         with requests.Session() as sessao:
             novas = biblioteca.ligar(recebido["obras"], sessao)
         biblioteca.gravar(novas, recebido["marca"], recebido["em"], origem="app")
-    minha_biblioteca.entregar()
-    gosto.montar_se_mudou()
+    return gosto.tentar_refazer()
 
 
 def _trabalhar():
@@ -167,7 +167,7 @@ def _trabalhar():
         if recebido:
             try:
                 with biblioteca.atualizando:
-                    _processar(recebido)
+                    erro = _processar(recebido)
             except Exception as e:
                 print(f"Falha ao processar a sincronização: {e}")
                 erro = "Não foi possível atualizar a biblioteca. A próxima sincronização tenta de novo."

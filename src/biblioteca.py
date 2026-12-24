@@ -226,7 +226,9 @@ def gravar(obras, marca, dados_de=None, origem="backup"):
         anteriores = banco.ler_obras(con)
         if dados_de is not None:
             obras = juntar(obras, anteriores)
+        banco.tirar_entregues(con)  # as que chegaram antes e saem agora
         banco.gravar_obras(con, obras)
+        banco.tirar_entregues(con)
         banco.anotar_diferencas(con, anteriores, obras, origem)
         banco.gravar_estado(con, backup=marca, dados_de=dados_de)
 

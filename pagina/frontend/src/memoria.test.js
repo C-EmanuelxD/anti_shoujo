@@ -3,7 +3,7 @@ import { StrictMode } from 'react'
 import { toast } from 'react-toastify'
 
 import {
-    adicionarNaBiblioteca, buscarInsight, buscarSincronizacao, classificarTexto, ligarSincronizacao, listarBiblioteca, listarObras,
+    adicionarNaBiblioteca, atualizarBiblioteca, buscarInsight, buscarSincronizacao, classificarTexto, ligarSincronizacao, listarBiblioteca, listarObras,
     mudarForaDoMihon, sortearObras
 } from './API/obrasApi'
 import Biblioteca from './components/Biblioteca/Biblioteca'
@@ -19,7 +19,7 @@ jest.mock('react-router-dom', () => {
     const endereco = [new URLSearchParams("aba=lidos"), () => {}]
     return {useNavigationType: () => "PUSH", useSearchParams: () => endereco}
 }, {virtual: true})
-jest.mock('react-toastify', () => ({toast: {success: jest.fn(), error: jest.fn(), info: jest.fn()}}))
+jest.mock('react-toastify', () => ({toast: {success: jest.fn(), error: jest.fn(), info: jest.fn(), warning: jest.fn()}}))
 
 const obra = id => ({
     id, nome: `Obra ${id}`, veredito: "masculino", demografia: [], limites: [0.3, 0.7], prob_leitores: 0.1,
@@ -223,6 +223,18 @@ test("a lista se atualiza sozinha quando chega algo do celular", async () => {
     // Sem mudança, não busca de novo.
     await act(async () => { document.dispatchEvent(new Event("visibilitychange")) })
     expect(listarBiblioteca).toHaveBeenCalledTimes(2)
+})
+
+test("se só o sorteio falhar, a página diz que a biblioteca foi atualizada", async () => {
+    listarBiblioteca.mockReset().mockResolvedValue({obras: [{...obra(1), estado: "lidos"}]})
+    atualizarBiblioteca.mockResolvedValue({atualizada: true, aviso: "Falta o catálogo"})
+    render(<ProvedorMemoria><Biblioteca/></ProvedorMemoria>)
+    await screen.findByText("Obra 1")
+    toast.error.mockClear()
+    fireEvent.click(screen.getByRole("button", {name: /backup/i}))
+    await waitFor(() => expect(toast.warning).toHaveBeenCalledWith("Falta o catálogo"))
+    expect(toast.success).toHaveBeenCalledWith("Biblioteca atualizada.")
+    expect(toast.error).not.toHaveBeenCalled()
 })
 
 test("ligar a sincronização mostra o endereço, a senha e o que falta no Mihon", async () => {

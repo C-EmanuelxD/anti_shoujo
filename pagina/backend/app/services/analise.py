@@ -26,8 +26,7 @@ def atualizar_biblioteca():
     """Relê o backup do Mihon, se houver um novo, e refaz o perfil de gosto."""
     mudou = biblioteca.atualizar()
     # Mesmo sem backup novo: a tentativa anterior pode ter parado antes desta parte.
-    gosto.montar_se_mudou()
-    return mudou
+    return {"atualizada": mudou, "aviso": gosto.tentar_refazer()}
 
 
 def analisar_texto(texto):

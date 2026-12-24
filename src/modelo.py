@@ -7,6 +7,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GroupKFold
 
+from monta_dataset import gravacao_segura
+
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA_MODELOS = RAIZ / "modelos"
 ARQUIVO_MODELO = PASTA_MODELOS / "classificador.joblib"
@@ -30,18 +32,19 @@ def gerar_embeddings(textos):
 
 
 def embeddings_com_cache(textos):
-    """Usado só no treino, para não recalcular a cada execução."""
+    """Para textos que se repetem, no treino e no sorteio: não recalcula a cada execução."""
     chaves = [hashlib.md5(t.encode()).hexdigest() for t in textos]
     cache = {}
     if CACHE_EMBEDDINGS.exists():
-        d = np.load(CACHE_EMBEDDINGS)
-        cache = dict(zip(d["chaves"].tolist(), d["vetores"]))
+        with np.load(CACHE_EMBEDDINGS) as d:  # aberto, o Windows não deixaria trocá-lo
+            cache = dict(zip(d["chaves"].tolist(), d["vetores"]))
     faltam = {c: t for c, t in zip(chaves, textos) if c not in cache}
     itens = list(faltam.items())
     for i in range(0, len(itens), 1024):
         bloco = itens[i:i + 1024]
         cache.update(zip([c for c, _ in bloco], gerar_embeddings([t for _, t in bloco])))
-        np.savez(CACHE_EMBEDDINGS, chaves=np.array(list(cache)), vetores=np.stack(list(cache.values())))
+        with gravacao_segura(CACHE_EMBEDDINGS) as tmp:
+            np.savez(tmp, chaves=np.array(list(cache)), vetores=np.stack(list(cache.values())))
         print(f"  embeddings: {min(i + 1024, len(itens))}/{len(itens)}", flush=True)
     return np.stack([cache[c] for c in chaves])
 

@@ -76,7 +76,7 @@ def postAtualizar():
     if not biblioteca.atualizando.acquire(blocking=False):
         return jsonify({'erro': 'A biblioteca já está sendo atualizada.'}), 409
     try:
-        return jsonify({'atualizada': atualizar_biblioteca()})
+        return jsonify(atualizar_biblioteca())
     except FileNotFoundError as e:
         return jsonify({'erro': str(e)}), 404
     except Exception as e:

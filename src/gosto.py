@@ -215,6 +215,10 @@ def _lidas_com(coleitura, avaliadas, notas, leitores, novas):
 _trava = threading.Lock()
 
 
+class SemCatalogo(FileNotFoundError):
+    """As obras que podem ser sugeridas ainda não foram coletadas."""
+
+
 def _marca():
     """Muda quando algo que pesa no sorteio muda. Só ler capítulos não refaz nada."""
     obras = [[o["id_anilist"] or 0, o["titulo"], -1 if o["nota"] is None else o["nota"], o["na_biblioteca"],
@@ -235,7 +239,20 @@ def montar_se_mudou():
             _montar()
 
 
+def tentar_refazer():
+    """Para depois de salvar a biblioteca: devolve o problema em vez de dar a atualização como perdida."""
+    try:
+        montar_se_mudou()
+    except SemCatalogo as e:
+        return f"A biblioteca está em dia, mas o sorteio não. {e}"
+    except Exception as e:
+        print(f"Falha ao refazer o sorteio: {e}")
+        return "A biblioteca está em dia, mas o sorteio não pôde ser refeito. Ele tenta de novo na próxima atualização."
+
+
 def _montar():
+    if not CANDIDATAS.exists():
+        raise SemCatalogo("Falta o catálogo de obras. Rode: python src/candidatas.py")
     marca = _marca()
     itens = biblioteca.carregar() + minha_biblioteca.como_itens()
     candidatas = remover_conhecidas(json.loads(CANDIDATAS.read_text(encoding="utf-8")), itens)

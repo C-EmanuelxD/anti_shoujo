@@ -168,6 +168,7 @@ function Biblioteca(){
         }else{
             toast.info("Nenhum backup novo na pasta mihon_data.")
         }
+        if(r.aviso) toast.warning(r.aviso)
         setAtualizando(false)
     }
 

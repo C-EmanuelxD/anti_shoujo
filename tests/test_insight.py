@@ -55,6 +55,11 @@ def test_gemini_fora_do_ar_mantem_o_resto(monkeypatch):
     assert insight.montar(1) is None
 
 
+def test_sem_biblioteca_o_historico_fica_vazio(monkeypatch, tmp_path):
+    monkeypatch.setattr(insight.biblioteca.banco, "BANCO", tmp_path / "biblioteca.db")
+    assert insight.historico(obra()) == {"favor": [], "contra": []}
+
+
 def test_poucos_leitores_nao_viram_porcentagem():
     assert insight.numeros(obra(stats={"statusDistribution": [{"status": "DROPPED", "amount": 3}]})) is None
 

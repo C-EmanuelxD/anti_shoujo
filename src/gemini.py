@@ -10,10 +10,11 @@ import os
 import re
 import threading
 import time
+from contextlib import suppress
 
 import requests
 
-from monta_dataset import PASTA_CACHE, RAIZ
+from monta_dataset import PASTA_CACHE, RAIZ, gravacao_segura
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models/"
 MODELO = "gemini-3.5-flash-lite"
@@ -70,7 +71,8 @@ def perguntar(instrucao, conteudo, esquema, modelo=MODELO, tentativas=4, prazo=6
     nome = hashlib.md5(json.dumps([modelo, corpo], sort_keys=True).encode()).hexdigest()
     arquivo = CACHE / f"{nome}.json"
     if cache and arquivo.exists():
-        return json.loads(arquivo.read_text(encoding="utf-8"))
+        with suppress(ValueError):  # cortado no meio por uma versão antiga: pergunta de novo
+            return json.loads(arquivo.read_text(encoding="utf-8"))
     segredo = chave()
     if not segredo:
         raise ErroGemini("Falta GEMINI_API_KEY no arquivo .env.")
@@ -90,8 +92,8 @@ def perguntar(instrucao, conteudo, esquema, modelo=MODELO, tentativas=4, prazo=6
                 ultimo = "resposta fora do formato"
                 continue
             if cache:
-                CACHE.mkdir(parents=True, exist_ok=True)
-                arquivo.write_text(json.dumps(saida, ensure_ascii=False), encoding="utf-8")
+                with suppress(OSError), gravacao_segura(arquivo) as tmp:  # sem cache, a resposta ainda vale
+                    tmp.write_text(json.dumps(saida, ensure_ascii=False), encoding="utf-8")
             return saida
         ultimo = f"HTTP {r.status_code}"
         if r.status_code == 429 and _cota_diaria(r):

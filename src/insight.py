@@ -13,7 +13,6 @@ import requests
 import biblioteca
 import gemini
 import gosto
-import minha_biblioteca
 from monta_dataset import com_cache
 from pre_proc import limpar_texto
 
@@ -88,7 +87,10 @@ def numeros(obra):
 def historico(obra, itens=None):
     """Temas da obra em que você costuma amar (S/A) ou largar (D e dropadas)."""
     if itens is None:
-        itens = biblioteca.carregar() + minha_biblioteca.como_itens()
+        try:
+            itens = biblioteca.carregar()  # as adicionadas pela página não têm nota
+        except FileNotFoundError:
+            itens = []  # quem não usa o Mihon também pode abrir o insight
     avaliadas, notas = gosto.com_notas(itens)
     contagem = {}
     amadas = largadas = 0

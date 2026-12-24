@@ -143,6 +143,12 @@ def adicionar(con, obra):
     con.execute("INSERT OR IGNORE INTO adicionadas (id_anilist) VALUES (?)", (obra["id"],))
 
 
+def tirar_entregues(con):
+    """Tira das adicionadas o que está no Mihon. Sem isto, removê-la lá a traria de volta."""
+    con.execute("DELETE FROM adicionadas WHERE id_anilist IN"
+                " (SELECT id_anilist FROM obras WHERE na_biblioteca AND id_anilist IS NOT NULL)")
+
+
 # --- Histórico ---------------------------------------------------------------
 
 def anotar(con, origem, titulo, id_anilist, mudanca, antes=None, depois=None):

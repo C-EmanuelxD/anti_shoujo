@@ -8,8 +8,11 @@ reconhecer o site. Cada página fica em cache: se a coleta parar, basta rodar
 de novo. Uso: python src/monta_dataset.py [anilist|mangadex]
 """
 import json
+import os
 import sys
+import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import requests
@@ -74,16 +77,26 @@ def requisitar(chamada, tentativas=6, dormir=time.sleep):
     raise ErroColeta(f"Falha após {tentativas} tentativas: {ultimo}")
 
 
+@contextmanager
+def gravacao_segura(arquivo):
+    """Entrega um temporário e só troca o arquivo no fim: parar no meio não o corrompe."""
+    arquivo.parent.mkdir(parents=True, exist_ok=True)
+    tmp = arquivo.with_name(f"{arquivo.stem}.{os.getpid()}-{threading.get_ident()}.tmp{arquivo.suffix}")
+    try:
+        yield tmp
+        tmp.replace(arquivo)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
 def com_cache(nome, buscar):
-    """Devolve a página do cache ou busca e grava (gravação atômica)."""
+    """Devolve a página do cache ou busca e grava."""
     arquivo = PASTA_CACHE / f"{nome}.json"
     if arquivo.exists():
         return json.loads(arquivo.read_text(encoding="utf-8")), True
     dados = buscar()
-    arquivo.parent.mkdir(parents=True, exist_ok=True)
-    tmp = arquivo.with_suffix(".tmp")
-    tmp.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(arquivo)
+    with gravacao_segura(arquivo) as tmp:
+        tmp.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
     return dados, False
 
 

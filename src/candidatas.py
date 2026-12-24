@@ -6,7 +6,7 @@ import requests
 from biblioteca import CAMPOS, carregar, consultar, detalhar
 from classificador import classificar_varios
 from modelo import embeddings_com_cache
-from monta_dataset import PASTA_DADOS, com_cache
+from monta_dataset import PASTA_DADOS, com_cache, gravacao_segura
 
 CANDIDATAS = PASTA_DADOS / "candidatas.json"
 # (país, ordenação, páginas de 50 obras)
@@ -50,5 +50,6 @@ if __name__ == "__main__":
     previsoes = classificar_varios([o["description"] for o in obras], embeddings_com_cache)
     for o, p in zip(obras, previsoes):
         o["previsao"] = p
-    CANDIDATAS.write_text(json.dumps(obras, ensure_ascii=False), encoding="utf-8")
+    with gravacao_segura(CANDIDATAS) as tmp:
+        tmp.write_text(json.dumps(obras, ensure_ascii=False), encoding="utf-8")
     print(f"Salvas em {CANDIDATAS}")
