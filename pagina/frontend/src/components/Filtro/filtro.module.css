@@ -1,0 +1,59 @@
+.colunas { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 32px; align-items: start; }
+
+.entrada { position: sticky; top: calc(var(--barra-topo) + 24px); display: grid; gap: 14px; }
+.botoes { display: flex; gap: 10px; }
+.botoes button { padding-inline: 14px; }
+.botoes button:first-child { flex: 1; }
+
+.resultados { display: grid; gap: 18px; min-width: 0; }
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 28px; min-height: 32px; }
+.topo h2 { font-variant-numeric: tabular-nums; }
+.lista { display: grid; gap: 18px; min-width: 0; }
+.antigo { opacity: 0.6; }
+
+.aviso { display: flex; gap: 12px; padding: 14px 16px; background-color: var(--painel); border: 1px solid var(--incerto); border-radius: var(--raio-g); }
+.aviso svg { flex: none; margin-top: 1px; color: var(--incerto); }
+.aviso > div { min-width: 0; max-width: 75ch; overflow-wrap: anywhere; }
+.dica { color: var(--texto-suave); }
+
+.ocultas { background-color: var(--painel); border-radius: var(--raio-g); }
+.resumo { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 16px; border-radius: var(--raio-g); font-weight: 600; list-style: none; cursor: pointer; }
+.resumo::-webkit-details-marker { display: none; }
+.resumo svg { flex: none; color: var(--texto-suave); }
+.resumo .seta { margin-left: auto; }
+.ocultas[open] .seta { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .resumo .seta { transition: transform var(--tempo-entrada) var(--curva-saida); }
+
+  @supports (interpolate-size: allow-keywords) {
+    .ocultas { interpolate-size: allow-keywords; }
+    .ocultas::details-content {
+      height: 0;
+      overflow: clip;
+      transition-property: height, content-visibility;
+      transition-duration: var(--tempo-entrada);
+      transition-timing-function: var(--curva-saida);
+      transition-behavior: allow-discrete;
+    }
+    .ocultas[open]::details-content { height: auto; }
+  }
+}
+
+/* Título de um lado e motivo do outro: dá para correr os olhos por uma coluna só. */
+.linhas { padding: 0 16px 6px; list-style: none; }
+.linha { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 24px; padding: 10px 0; border-top: 1px solid var(--linha); }
+.nome { justify-self: start; min-height: 24px; overflow-wrap: anywhere; }
+.motivos { display: grid; gap: 4px; }
+.motivo { display: flex; gap: 8px; color: var(--texto-suave); }
+.motivo svg { flex: none; margin-top: 3px; }
+.motivo .feminino { color: var(--mulheres); }
+
+@media (max-width: 900px) {
+  .colunas { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .entrada { position: static; }
+}
+
+@media (max-width: 640px) {
+  .linha { grid-template-columns: minmax(0, 1fr); }
+}

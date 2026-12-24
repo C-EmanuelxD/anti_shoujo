@@ -1,0 +1,18 @@
+.texto { max-width: 70ch; color: var(--texto-suave); white-space: pre-line; overflow-wrap: anywhere; }
+
+.curta {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+/* Onde o navegador sabe animar até a altura automática; nos outros, abre direto. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) and (height: 1lh) {
+    .texto { interpolate-size: allow-keywords; overflow: hidden; transition: height var(--tempo-entrada) var(--curva-saida); }
+    .fechada { height: 3lh; }
+  }
+}
+
+.vazia { color: var(--texto-suave); }

@@ -1,0 +1,33 @@
+.painel { width: 100%; padding: 18px; background-color: var(--fundo); border-radius: var(--raio-m); }
+
+/* Cabe "Fechar insight", para as ações ao lado não se mexerem. */
+.alternar { min-width: 176px; }
+
+.conteudo { display: grid; gap: 28px; }
+.secao { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.secao p { max-width: 70ch; }
+
+.titulo { display: flex; align-items: center; gap: 8px; font-size: var(--g); font-weight: 600; line-height: 1.3; }
+.titulo svg { flex: none; color: var(--texto-suave); }
+.subtitulo { margin-bottom: 6px; font-weight: 600; }
+
+.pontos { display: grid; gap: 8px; list-style: none; }
+.ponto { display: flex; gap: 8px; max-width: 70ch; }
+/* Alinhado à primeira linha do texto. */
+.ponto svg { flex: none; margin-top: 4px; color: var(--texto-suave); }
+.quantas { color: var(--texto-suave); font-size: var(--p); white-space: nowrap; }
+.fonte { color: var(--texto-suave); font-size: var(--p); }
+.link { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; }
+
+.atencao { display: flex; gap: 8px; color: var(--incerto); }
+.atencao svg { flex: none; margin-top: 2px; }
+
+.porcentagem { font-size: var(--gg); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.temas { display: grid; gap: 8px; list-style: none; font-variant-numeric: tabular-nums; }
+
+.lados { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px 32px; }
+.falha { display: grid; gap: 12px; justify-items: start; }
+
+@media (max-width: 640px) {
+  .painel { padding: 14px; }
+}

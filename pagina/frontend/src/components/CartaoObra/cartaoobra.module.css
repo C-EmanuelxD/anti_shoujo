@@ -1,0 +1,82 @@
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  background-color: var(--painel);
+  border-radius: var(--raio-g);
+}
+
+.topo {
+  display: grid;
+  grid-template-areas: "capa identidade" "capa publico";
+  grid-template-columns: 168px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 14px 16px;
+}
+
+.identidade { grid-area: identidade; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.identidade h2 { overflow-wrap: anywhere; }
+.publico { grid-area: publico; min-width: 0; }
+
+.capa { position: relative; grid-area: capa; align-self: start; }
+/* Encostada no canto, como a tarja de um volume: retas nas bordas da capa e a mesma curva dela no canto. */
+.capa .veredito { position: absolute; bottom: 0; left: 0; max-width: 100%; border-radius: 0 var(--raio-m) 0 var(--raio-m); }
+
+.verso { display: none; }
+
+/* Só a capa vira. A etiqueta fica fora da carta, então nunca gira nem passa para trás dela.
+   Sem estes estilos, a capa e a etiqueta já estão à mostra: nada depende do fim da animação. */
+@media (prefers-reduced-motion: no-preference) {
+  .cartao[data-virar] .capa { perspective: 900px; }
+  .cartao[data-virar] .carta { position: relative; transform-style: preserve-3d; }
+  .cartao[data-virar] .frente { backface-visibility: hidden; }
+
+  .cartao[data-virar] .verso {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle, var(--linha) 1.1px, transparent 1.5px) 0 0 / 8px 8px var(--elevado);
+    border-radius: var(--raio-m);
+    outline: 1px solid var(--borda-capa);
+    outline-offset: -1px;
+    color: var(--menta);
+    backface-visibility: hidden;
+    transform: rotateY(180deg);
+  }
+
+  .cartao[data-virar="verso"] .carta { transform: rotateY(180deg); }
+  .cartao[data-virar="verso"] .veredito { opacity: 0; }
+
+  .cartao[data-virar="frente"] .carta {
+    animation: virar var(--tempo-virada) var(--curva-percurso) calc(var(--ordem, 0) * var(--intervalo-virada)) backwards;
+  }
+  .cartao[data-virar="frente"] .veredito {
+    animation: surgir var(--tempo-saida) var(--curva-saida) calc(var(--ordem, 0) * var(--intervalo-virada) + 380ms) backwards;
+  }
+}
+
+@keyframes virar { from { transform: rotateY(180deg); } }
+@keyframes surgir { from { opacity: 0; } }
+
+.numeros { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; color: var(--texto-suave); font-size: var(--p); font-variant-numeric: tabular-nums; }
+/* Alvo de toque de pelo menos 24 px. */
+.numeros a { display: inline-flex; align-items: center; gap: 4px; min-width: 24px; min-height: 28px; font-weight: 600; }
+
+.generos { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 4px; }
+/* Só os filhos diretos: a janela do insight também mora aqui.
+   Base fixa: "Na biblioteca" é mais curto, e o botão ao lado não pode sair do lugar. */
+.acoes > button { flex: 5 1 150px; padding-inline: 12px; }
+.acoes > button:first-child { flex: 7 1 220px; }
+
+@media (max-width: 640px) {
+  .cartao { padding: 14px; }
+  /* Coluna estreita: a régua usa a largura toda, abaixo da capa. */
+  .topo { grid-template-areas: "capa identidade" "publico publico"; grid-template-columns: 136px minmax(0, 1fr); gap: 14px; }
+  /* "Para mulheres" cabe em uma linha. */
+  .capa .veredito { gap: 4px; padding: 4px 7px 4px 5px; }
+}

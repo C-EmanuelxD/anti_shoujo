@@ -1,0 +1,21 @@
+.linha, .titulo, .genero, .capa, .escala, .botao { display: block; background-color: var(--elevado); border-radius: var(--raio-p); }
+
+/* No grupo inteiro: uma camada só, em vez de uma por contorno. */
+@media (prefers-reduced-motion: no-preference) {
+  .pulso { animation: pulsar 900ms ease-in-out infinite alternate; }
+}
+
+@keyframes pulsar { to { opacity: 0.6; } }
+
+/* Barra e respiro somam a altura de uma linha de texto. */
+.linha { height: 12px; margin-block: 6px; }
+.titulo { height: 18px; margin-block: 0; }
+.genero { height: 24px; }
+.capa { aspect-ratio: 2 / 3; border-radius: var(--raio-m); }
+/* A régua com o espaço de "Homens" e "Mulheres". */
+.escala { height: 8px; margin: 5px 0 32px; }
+
+/* Mesmas bases dos botões do cartão. */
+.botao { height: 44px; border-radius: var(--raio-m); }
+.adicionar { flex: 7 1 220px; }
+.insight { flex: 5 1 150px; }

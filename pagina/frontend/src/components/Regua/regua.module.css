@@ -1,0 +1,60 @@
+.regua { display: grid; gap: 6px; align-content: start; }
+
+.veredito { display: flex; align-items: center; gap: 10px; font-size: var(--gg); font-weight: 700; line-height: 1.2; }
+.veredito svg { flex: none; }
+
+.masculino { color: var(--homens); }
+.incerto { color: var(--incerto); }
+.feminino { color: var(--mulheres); }
+
+/* Fundo sólido e recorte na cor do cartão: legível sobre qualquer capa. */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 7px;
+  border-radius: var(--raio-p);
+  box-shadow: 0 0 0 3px var(--painel);
+  color: var(--fundo);
+  font-size: var(--p);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.etiqueta svg { flex: none; }
+.fundo_masculino { background-color: var(--homens); }
+.fundo_incerto { background-color: var(--incerto); }
+.fundo_feminino { background-color: var(--mulheres); }
+
+/* container-type: o marcador mede em cqw a distância até o meio e desliza só com transform. */
+.escala { container-type: inline-size; position: relative; display: flex; gap: 3px; height: 8px; margin: 5px 0; }
+.escala span { height: 100%; }
+.lado_homens { background-color: var(--homens); border-radius: var(--raio-p) 0 0 var(--raio-p); }
+/* Retícula de pontos, como o cinza impresso dos mangás. */
+.meio { background: radial-gradient(circle, var(--incerto) 1.1px, transparent 1.5px) 0 0 / 4px 4px; }
+.lado_mulheres { flex: 1; background-color: var(--mulheres); border-radius: 0 var(--raio-p) var(--raio-p) 0; }
+
+.escala .marcador {
+  position: absolute;
+  top: -5px;
+  width: 8px;
+  height: 18px;
+  margin-left: -4px;
+  background-color: var(--texto);
+  border-radius: var(--raio-p);
+  box-shadow: 0 0 0 2px var(--painel);
+}
+
+/* Só em um sorteio novo: o cartão marca data-virar, e o marcador anda junto com a capa. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-virar="verso"] .escala .marcador { transform: translateX(var(--ate-o-meio)); }
+  [data-virar="frente"] .escala .marcador {
+    animation: deslizar var(--tempo-virada) var(--curva-percurso) calc(var(--ordem, 0) * var(--intervalo-virada)) backwards;
+  }
+}
+
+@keyframes deslizar { from { transform: translateX(var(--ate-o-meio)); } }
+
+.pontas { display: flex; justify-content: space-between; color: var(--texto-suave); font-size: var(--p); }
+.detalhe { color: var(--texto-suave); font-size: var(--p); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.aviso { color: var(--incerto); font-size: var(--p); text-wrap: pretty; }

@@ -1,0 +1,145 @@
+.falha { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-bottom: 14px; }
+
+/* Mesma largura com "Atualizando…". */
+.atualizar { min-width: 320px; }
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.abas { display: flex; flex-wrap: wrap; gap: 0 28px; margin-bottom: 16px; border-bottom: 1px solid var(--linha); }
+
+.aba {
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 8px 0;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--texto-suave);
+  font-size: var(--g);
+  font-weight: 600;
+}
+
+.aba_atual { border-color: var(--menta); color: var(--menta); }
+/* Dois dígitos reservados: as abas não andam enquanto se digita a busca. */
+.contagem { display: inline-block; min-width: 2ch; text-align: left; font-size: var(--p); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 24px; }
+.busca { position: relative; flex: 1 1 220px; max-width: 440px; }
+.lupa { position: absolute; top: 12px; left: 12px; color: var(--texto-suave); pointer-events: none; }
+.busca .entrada { padding-left: 40px; }
+/* Largura do próprio texto: o seletor passa para outra linha em vez de cortar a opção. */
+.controles .seletor { flex: none; width: auto; max-width: 100%; }
+.modos { display: flex; margin-left: auto; background-color: var(--painel); border-radius: var(--raio-m); }
+.modos .modo_atual { background-color: var(--elevado); color: var(--menta); }
+
+.letra {
+  display: inline-block;
+  min-width: 32px;
+  padding: 3px 8px;
+  background-color: var(--fundo);
+  border-radius: var(--raio-p);
+  color: var(--texto);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.letra_s { background-color: var(--menta); color: var(--sobre-menta); }
+.na_capa { position: absolute; bottom: 8px; left: 8px; }
+
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 20px; list-style: none; }
+
+/* Fora da tela, o navegador nem desenha. O respiro evita cortar o contorno do foco. */
+.item { margin: -6px; padding: 6px; content-visibility: auto; contain-intrinsic-size: auto 300px; }
+
+.obra { display: grid; gap: 8px; align-content: start; width: 100%; padding: 0; background: none; border: 0; border-radius: var(--raio-m); text-align: left; }
+.capa { position: relative; display: block; }
+
+.nome {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* O cabeçalho e as linhas usam as mesmas colunas: capa, título, letra, capítulos e AniList. */
+.colunas, .linha {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 72px 128px 64px;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 12px;
+}
+
+.colunas { border-bottom: 1px solid var(--linha); color: var(--texto-suave); font-size: var(--p); }
+.coluna_titulo { grid-column: 1 / 3; }
+.coluna_letra { text-align: center; }
+.coluna_nota { text-align: right; }
+
+.lista { list-style: none; }
+.item_lista { border-bottom: 1px solid var(--linha); content-visibility: auto; contain-intrinsic-size: auto 77px; }
+.linha { width: 100%; background: none; border: 0; border-radius: var(--raio-m); text-align: left; font-variant-numeric: tabular-nums; }
+/* Para dentro: content-visibility corta o que sai da linha. */
+.linha:focus-visible { outline-offset: -3px; }
+
+.miniatura { display: block; aspect-ratio: 2 / 3; overflow: hidden; background-color: var(--elevado); border-radius: var(--raio-p); }
+/* Quem arredonda é a miniatura, com raio menor que o da capa. */
+.miniatura .capa_mini { gap: 0; border-radius: 0; font-size: 0; }
+.nome_linha { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.celula_letra { text-align: center; }
+.capitulos { display: grid; grid-template-columns: 4ch auto; justify-content: start; gap: 0.5ch; }
+.lidos { text-align: right; }
+.total { color: var(--texto-suave); }
+.celula_nota { text-align: right; }
+
+.so_leitor, .rotulo_capitulos { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.dentro { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 26px; }
+.dados { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.dados dl { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; }
+.fora { color: var(--incerto); }
+.dados dt { color: var(--texto-suave); font-size: var(--p); }
+.dados dd { margin: 0; font-size: var(--g); font-weight: 700; font-variant-numeric: tabular-nums; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+/* O painel do insight abre abaixo de todas as ações. */
+.acoes > div { order: 1; }
+
+@media (hover: hover) {
+  /* A transição fica só aqui: ao trocar de aba, a cor muda na hora. */
+  .aba:hover:not(.aba_atual) { color: var(--texto); transition: color var(--tempo-cor) ease; }
+  .obra:hover .nome { color: var(--menta); }
+  .linha:hover { background-color: var(--painel); }
+}
+
+@media (max-width: 640px) {
+  /* Ao lado do título e discreto: é usado de vez em quando. */
+  .atualizar, .sincronizar { min-width: 0; padding-inline: 12px; border-color: var(--linha); color: var(--texto-suave); }
+  .complemento { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .abas { gap: 0 18px; }
+  .aba { font-size: var(--m); }
+
+  .controles { gap: 8px; margin-bottom: 20px; }
+  /* Busca e exibição na primeira linha; os dois seletores na segunda. */
+  .busca { flex: 1 1 calc(100% - 96px); max-width: none; }
+  .modos { order: 1; }
+  .controles .seletor { flex: 1 1 auto; order: 2; padding-inline: 8px; }
+
+  .grade { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 20px 12px; }
+  .nome { font-size: var(--p); }
+
+  /* Só o essencial: a nota da AniList fica nos detalhes. */
+  .colunas { display: none; }
+  .linha { grid-template-areas: "capa nome letra" "capa capitulos letra"; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 2px 12px; padding: 8px 4px; }
+  .miniatura { grid-area: capa; }
+  .nome_linha { grid-area: nome; align-self: end; }
+  .celula_letra { grid-area: letra; }
+  .capitulos { display: block; grid-area: capitulos; align-self: start; color: var(--texto-suave); font-size: var(--p); }
+  .rotulo_capitulos { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .celula_nota { display: none; }
+
+  .dentro { grid-template-columns: minmax(0, 1fr); }
+  .capa_detalhes { width: 120px; }
+}

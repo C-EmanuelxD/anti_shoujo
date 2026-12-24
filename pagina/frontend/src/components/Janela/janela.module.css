@@ -1,0 +1,87 @@
+.janela {
+  /* Valem também durante a saída, quando o navegador já não a trata como janela aberta. */
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  height: fit-content;
+  margin: auto;
+  overflow: auto;
+  width: min(840px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overscroll-behavior: contain;
+  /* O topo fixo não cobre o item em foco. */
+  scroll-padding-top: 112px;
+  background-color: var(--painel);
+  border: 0;
+  border-radius: var(--raio-g);
+  box-shadow: var(--sombra);
+  color: var(--texto);
+}
+
+.janela::backdrop { background-color: rgb(0 0 0 / 0.7); }
+
+/* Sem suporte a allow-discrete ou @starting-style, ela apenas abre e fecha. */
+.janela, .janela::backdrop {
+  opacity: 0;
+  transition-property: opacity, transform, overlay, display;
+  transition-duration: var(--tempo-saida, 150ms);
+  transition-timing-function: var(--curva-saida, ease-out);
+  transition-behavior: allow-discrete;
+}
+
+.janela[open], .janela[open]::backdrop { opacity: 1; transition-duration: var(--tempo-entrada, 220ms); }
+
+@starting-style {
+  .janela[open], .janela[open]::backdrop { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .janela { transform: translateY(8px) scale(0.98); }
+  .janela[open] { transform: none; }
+
+  @starting-style {
+    .janela[open] { transform: translateY(8px) scale(0.98); }
+  }
+}
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px 12px 24px;
+  background-color: var(--painel);
+  border-bottom: 1px solid var(--linha);
+}
+
+.com_capa { padding-block: 22px; }
+
+/* O corte do desfoque fica aqui, e não no topo, para não cortar o contorno de foco. */
+.fundo { position: absolute; inset: 0; overflow: hidden; }
+
+/* A 25% sobre o painel, o título passa de 6:1 até com uma capa toda branca. */
+.desfocada {
+  position: absolute;
+  inset: -32px;
+  background-position: center 30%;
+  background-size: cover;
+  filter: blur(14px);
+  opacity: 0.25;
+}
+
+.titulo { position: relative; min-width: 0; overflow-wrap: anywhere; }
+.topo .fechar { position: relative; color: var(--texto); }
+.corpo { padding: 22px 24px 26px; }
+
+@media (max-width: 640px) {
+  .topo { padding: 8px 8px 8px 16px; }
+  .com_capa { padding-block: 14px; }
+  /* Nome longo não toma a janela; o leitor de tela continua lendo inteiro. */
+  .titulo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--m); }
+  .corpo { padding: 16px 16px 22px; }
+}

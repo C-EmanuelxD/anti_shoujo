@@ -1,0 +1,22 @@
+.capa, .sem_capa {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--raio-m);
+  background-color: var(--elevado);
+  /* Capas escuras não se perdem no fundo. */
+  outline: 1px solid var(--borda-capa);
+  outline-offset: -1px;
+}
+
+.capa { display: block; object-fit: cover; }
+
+.sem_capa {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--texto-suave);
+  font-size: var(--p);
+}

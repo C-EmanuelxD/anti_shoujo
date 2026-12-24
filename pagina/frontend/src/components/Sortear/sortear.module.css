@@ -1,0 +1,87 @@
+/* Status e Anterior/Próximo, na linha do título. */
+.situacao { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; }
+.status { color: var(--texto-suave); }
+.status:global(.desatualizado) { color: var(--incerto); }
+.passar { display: flex; gap: 8px; }
+.passar .passo { gap: 6px; padding-inline: 12px; }
+
+.controles {
+  display: grid;
+  /* A primeira é maior: "Obras novas para mim" é o texto mais longo. */
+  grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 0.95fr)) minmax(0, 1.2fr);
+  gap: 10px 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 14px;
+  background-color: var(--painel);
+  border-radius: var(--raio-g);
+}
+
+/* Em telas largas os filtros fazem parte do painel; só no celular viram um grupo que abre e fecha. */
+.filtros { display: contents; }
+.controles .abrir_filtros { display: none; }
+
+.variar { display: flex; align-items: center; gap: 10px; padding-inline: 4px; color: var(--texto-suave); font-size: var(--p); white-space: nowrap; }
+.variar input { flex: 1; min-width: 60px; height: 44px; margin: 0; }
+.ocultar { grid-column: span 3; }
+.controles .sortear { justify-self: end; min-width: 170px; }
+
+.aviso { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 16px; color: var(--incerto); }
+.aviso svg { flex: none; margin-top: 2px; }
+.icone_erro { color: var(--mulheres); vertical-align: -4px; }
+
+/* Só recebe o foco pelo código. */
+.resultado:focus { outline: none; }
+.resultado { transition: opacity var(--tempo-saida) ease; }
+.com_sorteio[aria-busy="true"] { opacity: 0.5; }
+
+/* No celular os cartões empilham, e o botão do topo fica longe. */
+.resultado .do_fim { display: none; }
+
+.motivo { display: grid; gap: 6px; color: var(--texto-suave); font-size: var(--p); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-wrap: pretty; }
+.lembrada { font-size: var(--m); }
+.lembrada b { color: var(--texto); font-weight: 600; }
+
+@media (max-width: 960px) {
+  .controles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ocultar { grid-column: auto; }
+}
+
+@media (max-width: 820px) {
+  .resultado .do_fim { display: flex; width: 100%; margin-top: 20px; }
+}
+
+@media (max-width: 640px) {
+  /* Anterior/Próximo sobem para o lado do título, e o status ocupa a linha de baixo. */
+  .situacao { display: contents; }
+  .passar { order: 1; }
+  .passar .passo { padding-inline: 10px; }
+  .status { order: 2; flex-basis: 100%; min-height: 24px; }
+
+  /* Fechado: Filtros e Sortear na mesma linha. Aberto: Sortear desce para depois dos filtros. */
+  .controles { grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 0; background: none; }
+  .controles .abrir_filtros { display: inline-flex; }
+  .controles .abrir_filtros[aria-expanded="true"] { grid-column: 1 / -1; border-color: var(--menta); color: var(--menta); }
+  .filtros { display: none; }
+  .filtros.abertos { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .controles .sortear { justify-self: stretch; min-width: 0; }
+  .abertos + .sortear { grid-column: 1 / -1; }
+}
+
+/* No celular os filtros abrem empurrando o resto. Fechar é imediato: quem fecha quer ver o resultado. */
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) and (overflow-clip-margin: 6px) {
+    .filtros.abertos {
+      interpolate-size: allow-keywords;
+      height: auto;
+      overflow: clip;
+      /* Espaço para o contorno do foco. */
+      overflow-clip-margin: 6px;
+      transition: height var(--tempo-entrada) var(--curva-saida), opacity var(--tempo-entrada) var(--curva-saida);
+    }
+
+    @starting-style {
+      .filtros.abertos { height: 0; opacity: 0; }
+    }
+  }
+}

@@ -1,0 +1,223 @@
+:root {
+  --fundo: #16191F;
+  --painel: #20242C;
+  --elevado: #2B303A;
+  --linha: #363C48;
+  /* Contorno de campos e botões: 3:1 ou mais sobre todos os fundos. */
+  --controle: #7C8494;
+  --texto: #EEF0F4;
+  --texto-suave: #A9B0BD;
+  --menta: #4FD6B0;
+  --menta-forte: #74E4C5;
+  --sobre-menta: #0E1F1A;
+  --homens: #5CB8FF;
+  --mulheres: #FF8FB8;
+  --incerto: #E3C567;
+
+  --p: 0.875rem;
+  --m: 1rem;
+  --g: 1.25rem;
+  --gg: 1.75rem;
+
+  --raio-p: 4px;
+  --raio-m: 6px;
+  --raio-g: 10px;
+  /* Só no que flutua. */
+  --sombra: 0 12px 32px rgb(0 0 0 / 0.45);
+  --borda-capa: rgb(255 255 255 / 0.1);
+
+  /* Movimento. Saída: o que entra ou responde. Percurso: o que já está na tela e muda de lugar. */
+  --curva-saida: cubic-bezier(0.23, 1, 0.32, 1);
+  --curva-percurso: cubic-bezier(0.77, 0, 0.175, 1);
+  --tempo-toque: 140ms;
+  --tempo-cor: 130ms;
+  --tempo-entrada: 220ms;
+  --tempo-saida: 150ms;
+  --tempo-virada: 450ms;
+  --intervalo-virada: 70ms;
+  --aperto: scale(0.97);
+  --recuo-aviso: 12px;
+
+  /* Quanto as barras de navegação fixas cobrem em cima e embaixo. */
+  --barra-topo: 60px;
+  --barra-baixo: 0px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --barra-topo: 0px;
+    --barra-baixo: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Movimento reduzido: sem deslocar, girar nem escalar; fica só o esmaecer curto.
+   Cada componente põe o próprio movimento dentro de "no-preference". */
+@media (prefers-reduced-motion: reduce) {
+  :root { --tempo-entrada: 150ms; --aperto: none; --recuo-aviso: 0px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Sempre com barra, para o conteúdo não pular de uma tela para outra. */
+/* A página não rola atrás da janela, e o lugar da barra continua reservado. */
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
+
+html {
+  overflow-y: scroll;
+  color-scheme: dark;
+  /* O item em foco não fica atrás das barras fixas. */
+  scroll-padding: calc(var(--barra-topo) + 12px) 0 calc(var(--barra-baixo) + 12px);
+}
+
+body {
+  margin: 0;
+  background-color: var(--fundo);
+  color: var(--texto);
+  font-family: 'Onest', system-ui, sans-serif;
+  font-size: var(--m);
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
+h1, h2, h3 { text-wrap: balance; }
+h1 { font-size: var(--gg); line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+h2 { font-size: var(--g); line-height: 1.3; font-weight: 600; letter-spacing: -0.005em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a, button, select, summary, label { touch-action: manipulation; }
+a { color: var(--menta); text-underline-offset: 3px; }
+
+:focus-visible { outline: 3px solid var(--menta); outline-offset: 2px; }
+
+.pagina {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 28px max(24px, env(safe-area-inset-right)) 64px max(24px, env(safe-area-inset-left));
+}
+
+.cabecalho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; min-height: 44px; margin-bottom: 18px; }
+
+/* Cartões lado a lado; as ações ficam na mesma altura em toda a linha. */
+.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 20px; }
+
+.campo {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  background-color: var(--painel);
+  border: 1px solid var(--controle);
+  border-radius: var(--raio-m);
+  font-weight: 400;
+}
+
+select.campo { text-overflow: ellipsis; }
+textarea.campo { display: block; resize: vertical; line-height: 1.6; }
+.campo::placeholder { color: var(--texto-suave); opacity: 1; }
+.campo[aria-invalid="true"] { border-color: var(--mulheres); }
+
+.rotulo { display: grid; gap: 6px; font-weight: 600; }
+
+.opcoes { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.opcao { display: flex; align-items: center; gap: 10px; min-height: 32px; cursor: pointer; }
+.opcao input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--menta); }
+input[type="range"] { width: 100%; accent-color: var(--menta); }
+
+.principal, .secundario, .botao-icone, .link-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform var(--tempo-toque) var(--curva-saida), background-color var(--tempo-cor) ease,
+    border-color var(--tempo-cor) ease, color var(--tempo-cor) ease;
+}
+
+.principal svg, .secundario svg, .botao-icone svg, .link-botao svg { flex: none; }
+
+.principal, .secundario {
+  min-height: 44px;
+  padding: 9px 18px;
+  border-radius: var(--raio-m);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.principal { background-color: var(--menta); border: 1px solid var(--menta); color: var(--sobre-menta); }
+.secundario { background-color: transparent; border: 1px solid var(--controle); color: var(--texto); }
+.principal:disabled, .principal[aria-disabled="true"], .secundario:disabled, .secundario[aria-disabled="true"], .botao-icone:disabled { opacity: 0.65; cursor: default; }
+
+/* Só ícone: precisa de aria-label. */
+.botao-icone {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--raio-m);
+  color: var(--texto-suave);
+}
+
+.link-botao { min-height: 32px; padding: 4px 0; background: none; border: 0; color: var(--menta); text-decoration: underline; text-underline-offset: 3px; }
+.link-botao[aria-disabled="true"], .botao-icone[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+
+/* Resposta ao toque, onde não há hover. */
+.principal:active:not(:disabled):not([aria-disabled="true"]) { background-color: var(--menta-forte); }
+.secundario:active:not(:disabled):not([aria-disabled="true"]), .botao-icone:active:not(:disabled) { background-color: var(--elevado); }
+
+.principal:active:not(:disabled):not([aria-disabled="true"]),
+.secundario:active:not(:disabled):not([aria-disabled="true"]),
+.botao-icone:active:not(:disabled):not([aria-disabled="true"]),
+.link-botao:active:not(:disabled):not([aria-disabled="true"]) { transform: var(--aperto); }
+
+@media (hover: hover) {
+  .principal:hover:not(:disabled):not([aria-disabled="true"]) { background-color: var(--menta-forte); border-color: var(--menta-forte); }
+  .secundario:hover:not(:disabled):not([aria-disabled="true"]) { background-color: var(--elevado); border-color: var(--texto-suave); }
+  .botao-icone:hover:not(:disabled):not([aria-disabled="true"]) { background-color: var(--elevado); color: var(--texto); }
+  .link-botao:hover:not([aria-disabled="true"]) { color: var(--menta-forte); }
+}
+
+/* Gênero e tipo. */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background-color: var(--elevado);
+  border-radius: var(--raio-p);
+  color: var(--texto-suave);
+  font-size: var(--p);
+  line-height: 1.4;
+}
+
+.erro { color: var(--mulheres); }
+/* O que está na tela não corresponde mais ao que foi pedido. */
+.desatualizado { color: var(--incerto); }
+
+/* Avisos com as cores e a fonte da página. O body vence a ordem de carregamento da biblioteca. */
+body .Toastify__toast { background-color: var(--elevado); border: 1px solid var(--controle); border-radius: var(--raio-g); box-shadow: var(--sombra); color: var(--texto); font-family: inherit; }
+/* A biblioteca espera o fim destas animações para tirar o aviso da tela: nunca use "none" aqui. */
+.aviso-entra { animation: aviso-entra var(--tempo-entrada) var(--curva-saida) both; }
+.aviso-sai { animation: aviso-sai var(--tempo-saida) var(--curva-saida) both; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(var(--recuo-aviso)); } }
+@keyframes aviso-sai { to { opacity: 0; transform: translateY(var(--recuo-aviso)); } }
+.aviso-desfazer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding-right: 20px; }
+
+.pular { position: absolute; left: 16px; top: -60px; z-index: 2; padding: 10px 16px; background-color: var(--elevado); border-radius: var(--raio-m); }
+.pular:focus { top: 8px; }
+#conteudo:focus { outline: none; }
+
+@media (pointer: coarse) {
+  .opcao, .link-botao { min-height: 44px; }
+}
+
+@media (max-width: 640px) {
+  .pagina { padding: 16px 16px calc(32px + var(--barra-baixo)); }
+  /* Os avisos param acima da barra de navegação. */
+  body .Toastify__toast-container--bottom-right { bottom: calc(var(--barra-baixo) + 8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .Toastify__toast { transition: none !important; }
+  /* A barra que encolhe some da vista, mas continua andando: é ela que fecha o aviso no tempo certo. */
+  body .Toastify__progress-bar--wrp { opacity: 0; }
+}

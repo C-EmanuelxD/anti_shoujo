@@ -1,0 +1,22 @@
+.estado {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-height: 280px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.estado img { width: auto; height: 104px; margin-bottom: 6px; }
+.texto { max-width: 46ch; color: var(--texto-suave); }
+.texto button { margin-top: 16px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .balanca { animation: balanca 1.2s ease-in-out infinite alternate; }
+}
+
+@keyframes balanca {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}

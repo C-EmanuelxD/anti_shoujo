@@ -1,0 +1,79 @@
+/* Sem transform nem filter aqui: eles prenderiam a barra de baixo do celular dentro do topo. */
+.barra { position: sticky; top: 0; z-index: 10; background-color: var(--painel); border-bottom: 1px solid var(--linha); }
+
+.dentro {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  max-width: 1400px;
+  /* A linha de baixo da barra completa a altura combinada. */
+  height: calc(var(--barra-topo) - 1px);
+  margin: 0 auto;
+  padding: 0 max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left));
+}
+
+.marca { display: flex; flex: none; align-items: center; gap: 9px; font-size: var(--g); font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; }
+.marca svg { flex: none; color: var(--menta); }
+
+.telas { display: flex; gap: 4px; }
+
+.tela {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--raio-m);
+  color: var(--texto-suave);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tela svg { flex: none; }
+.atual { background-color: var(--elevado); color: var(--menta); }
+
+@media (hover: hover) {
+  /* A transição fica só aqui: ao trocar de tela, a cor muda na hora. */
+  .tela:hover:not(.atual) { color: var(--texto); transition: color var(--tempo-cor) ease; }
+}
+
+@media (max-width: 860px) {
+  .dentro { gap: 12px; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+  .telas { gap: 0; }
+  .tela { padding: 0 10px; }
+  .complemento { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media (max-width: 640px) {
+  /* O topo rola com a página; quem fica fixa é a navegação, ao alcance do polegar. */
+  .barra { position: relative; }
+  .dentro { height: 52px; }
+
+  .telas {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: var(--barra-baixo);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background-color: var(--painel);
+    border-top: 1px solid var(--linha);
+  }
+
+  .tela {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 0;
+    border-radius: 0;
+    font-size: var(--p);
+    line-height: 1.2;
+  }
+
+  .tela:focus-visible { outline-offset: -3px; }
+  .atual { background-color: transparent; font-weight: 600; }
+}

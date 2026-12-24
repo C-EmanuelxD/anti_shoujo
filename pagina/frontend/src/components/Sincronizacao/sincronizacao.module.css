@@ -1,0 +1,8 @@
+.dentro { display: grid; gap: 16px; max-width: 62ch; }
+.dentro > p:empty { display: none; }
+.nota { color: var(--texto-suave); }
+.conexao { display: grid; gap: 12px; margin: 0; padding: 16px; background-color: var(--fundo); border-radius: var(--raio-m); }
+.conexao dt { color: var(--texto-suave); font-size: var(--p); }
+/* Para copiar no celular sem errar. */
+.conexao dd { margin: 0; font-size: var(--g); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.03em; overflow-wrap: anywhere; user-select: all; }
+.acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }

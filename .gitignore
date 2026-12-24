@@ -1,4 +1,23 @@
-/entradas.json
-/log_erro.json
-/venv
-/__pycache__
+# Segredos e dados pessoais
+.env
+.env.*
+data/
+mihon_data/
+*.tachibk
+
+# Gerados
+venv/
+*-venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+build/
+
+# Notas e testes locais
+.claude/
+AGENTS.MD
+AGENTS.md
+IDEIAS.md
+RELATORIO_INTERFACE.md
+backup_pagina/
+experimentos/

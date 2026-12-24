@@ -1,0 +1,31 @@
+.colunas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
+
+.entrada { display: grid; gap: 14px; }
+.sinopse { min-height: 320px; }
+.envio { display: flex; align-items: center; gap: 24px; }
+/* Cabe "Analisando…", para o texto ao lado não se mexer. */
+.envio button { flex: none; min-width: 168px; }
+.nota { flex: 1; max-width: 65ch; color: var(--texto-suave); font-size: var(--p); }
+
+/* A margem alinha o painel com o campo, que tem o rótulo em cima. */
+.painel { margin-top: 30px; padding: 24px; background-color: var(--painel); border-radius: var(--raio-g); }
+.resultado { display: grid; gap: 16px; }
+.leitura { display: grid; gap: 22px; }
+.antigo { opacity: 0.75; }
+
+.gemini { display: flex; gap: 12px; padding-top: 20px; border-top: 1px solid var(--linha); }
+.gemini svg { flex: none; margin-top: 1px; color: var(--menta); }
+.gemini > div { min-width: 0; max-width: 65ch; overflow-wrap: anywhere; }
+.gemini_titulo { font-size: var(--m); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .colunas { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .painel { margin-top: 0; }
+}
+
+@media (max-width: 640px) {
+  /* Campo mais baixo: o resultado aparece com menos rolagem. */
+  .sinopse { height: 220px; min-height: 120px; }
+  .envio { flex-direction: column; align-items: stretch; gap: 14px; }
+  .painel { padding: 18px 16px; }
+}

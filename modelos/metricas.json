@@ -1,0 +1,699 @@
+{
+  "escolhido": "combinado+pesos",
+  "limites": [
+    0.31,
+    0.67
+  ],
+  "validacao": {
+    "tfidf": {
+      "en": {
+        "n": 19002,
+        "n_masculino": 6541,
+        "auc": 0.862,
+        "acc_balanceada": 0.785,
+        "f1_macro": 0.772,
+        "brier": 0.15,
+        "recall_masculino": 0.782
+      },
+      "pt": {
+        "n": 1310,
+        "n_masculino": 749,
+        "auc": 0.847,
+        "acc_balanceada": 0.759,
+        "f1_macro": 0.762,
+        "brier": 0.166,
+        "recall_masculino": 0.824
+      },
+      "en_protagonista_fem": {
+        "n": 2151,
+        "n_masculino": 263,
+        "auc": 0.704,
+        "acc_balanceada": 0.626,
+        "f1_macro": 0.601,
+        "brier": 0.247,
+        "recall_masculino": 0.403
+      },
+      "en_protagonista_masc": {
+        "n": 796,
+        "n_masculino": 645,
+        "auc": 0.696,
+        "acc_balanceada": 0.591,
+        "f1_macro": 0.598,
+        "brier": 0.275,
+        "recall_masculino": 0.89
+      },
+      "pt_protagonista_fem": {
+        "n": 232,
+        "n_masculino": 34,
+        "auc": 0.684,
+        "acc_balanceada": 0.612,
+        "f1_macro": 0.57,
+        "brier": 0.229,
+        "recall_masculino": 0.471
+      },
+      "pt_protagonista_masc": {
+        "n": 153,
+        "n_masculino": 139,
+        "auc": 0.751,
+        "acc_balanceada": 0.564,
+        "f1_macro": 0.54,
+        "brier": 0.226,
+        "recall_masculino": 0.842
+      }
+    },
+    "tfidf+pesos": {
+      "en": {
+        "n": 19002,
+        "n_masculino": 6541,
+        "auc": 0.863,
+        "acc_balanceada": 0.785,
+        "f1_macro": 0.772,
+        "brier": 0.15,
+        "recall_masculino": 0.785
+      },
+      "pt": {
+        "n": 1310,
+        "n_masculino": 749,
+        "auc": 0.836,
+        "acc_balanceada": 0.752,
+        "f1_macro": 0.755,
+        "brier": 0.172,
+        "recall_masculino": 0.838
+      },
+      "en_protagonista_fem": {
+        "n": 2151,
+        "n_masculino": 263,
+        "auc": 0.715,
+        "acc_balanceada": 0.641,
+        "f1_macro": 0.608,
+        "brier": 0.24,
+        "recall_masculino": 0.445
+      },
+      "en_protagonista_masc": {
+        "n": 796,
+        "n_masculino": 645,
+        "auc": 0.701,
+        "acc_balanceada": 0.592,
+        "f1_macro": 0.598,
+        "brier": 0.269,
+        "recall_masculino": 0.879
+      },
+      "pt_protagonista_fem": {
+        "n": 232,
+        "n_masculino": 34,
+        "auc": 0.689,
+        "acc_balanceada": 0.625,
+        "f1_macro": 0.558,
+        "brier": 0.224,
+        "recall_masculino": 0.559
+      },
+      "pt_protagonista_masc": {
+        "n": 153,
+        "n_masculino": 139,
+        "auc": 0.757,
+        "acc_balanceada": 0.653,
+        "f1_macro": 0.616,
+        "brier": 0.217,
+        "recall_masculino": 0.878
+      }
+    },
+    "embeddings": {
+      "en": {
+        "n": 19002,
+        "n_masculino": 6541,
+        "auc": 0.824,
+        "acc_balanceada": 0.752,
+        "f1_macro": 0.739,
+        "brier": 0.171,
+        "recall_masculino": 0.744
+      },
+      "pt": {
+        "n": 1310,
+        "n_masculino": 749,
+        "auc": 0.804,
+        "acc_balanceada": 0.725,
+        "f1_macro": 0.72,
+        "brier": 0.182,
+        "recall_masculino": 0.706
+      },
+      "en_protagonista_fem": {
+        "n": 2151,
+        "n_masculino": 263,
+        "auc": 0.689,
+        "acc_balanceada": 0.647,
+        "f1_macro": 0.586,
+        "brier": 0.235,
+        "recall_masculino": 0.521
+      },
+      "en_protagonista_masc": {
+        "n": 796,
+        "n_masculino": 645,
+        "auc": 0.646,
+        "acc_balanceada": 0.607,
+        "f1_macro": 0.598,
+        "brier": 0.267,
+        "recall_masculino": 0.811
+      },
+      "pt_protagonista_fem": {
+        "n": 232,
+        "n_masculino": 34,
+        "auc": 0.736,
+        "acc_balanceada": 0.65,
+        "f1_macro": 0.58,
+        "brier": 0.211,
+        "recall_masculino": 0.588
+      },
+      "pt_protagonista_masc": {
+        "n": 153,
+        "n_masculino": 139,
+        "auc": 0.579,
+        "acc_balanceada": 0.595,
+        "f1_macro": 0.506,
+        "brier": 0.275,
+        "recall_masculino": 0.691
+      }
+    },
+    "embeddings+pesos": {
+      "en": {
+        "n": 19002,
+        "n_masculino": 6541,
+        "auc": 0.818,
+        "acc_balanceada": 0.745,
+        "f1_macro": 0.731,
+        "brier": 0.174,
+        "recall_masculino": 0.745
+      },
+      "pt": {
+        "n": 1310,
+        "n_masculino": 749,
+        "auc": 0.799,
+        "acc_balanceada": 0.733,
+        "f1_macro": 0.727,
+        "brier": 0.184,
+        "recall_masculino": 0.706
+      },
+      "en_protagonista_fem": {
+        "n": 2151,
+        "n_masculino": 263,
+        "auc": 0.702,
+        "acc_balanceada": 0.64,
+        "f1_macro": 0.574,
+        "brier": 0.228,
+        "recall_masculino": 0.529
+      },
+      "en_protagonista_masc": {
+        "n": 796,
+        "n_masculino": 645,
+        "auc": 0.653,
+        "acc_balanceada": 0.593,
+        "f1_macro": 0.582,
+        "brier": 0.259,
+        "recall_masculino": 0.789
+      },
+      "pt_protagonista_fem": {
+        "n": 232,
+        "n_masculino": 34,
+        "auc": 0.764,
+        "acc_balanceada": 0.709,
+        "f1_macro": 0.626,
+        "brier": 0.2,
+        "recall_masculino": 0.676
+      },
+      "pt_protagonista_masc": {
+        "n": 153,
+        "n_masculino": 139,
+        "auc": 0.567,
+        "acc_balanceada": 0.556,
+        "f1_macro": 0.486,
+        "brier": 0.271,
+        "recall_masculino": 0.683
+      }
+    },
+    "combinado": {
+      "en": {
+        "n": 19002,
+        "n_masculino": 6541,
+        "auc": 0.863,
+        "acc_balanceada": 0.786,
+        "f1_macro": 0.773,
+        "brier": 0.15,
+        "recall_masculino": 0.782
+      },
+      "pt": {
+        "n": 1310,
+        "n_masculino": 749,
+        "auc": 0.853,
+        "acc_balanceada": 0.768,
+        "f1_macro": 0.767,
+        "brier": 0.16,
+        "recall_masculino": 0.781
+      },
+      "en_protagonista_fem": {
+        "n": 2151,
+        "n_masculino": 263,
+        "auc": 0.716,
+        "acc_balanceada": 0.638,
+        "f1_macro": 0.601,
+        "brier": 0.237,
+        "recall_masculino": 0.449
+      },
+      "en_protagonista_masc": {
+        "n": 796,
+        "n_masculino": 645,
+        "auc": 0.684,
+        "acc_balanceada": 0.603,
+        "f1_macro": 0.61,
+        "brier": 0.273,
+        "recall_masculino": 0.882
+      },
+      "pt_protagonista_fem": {
+        "n": 232,
+        "n_masculino": 34,
+        "auc": 0.747,
+        "acc_balanceada": 0.68,
+        "f1_macro": 0.621,
+        "brier": 0.208,
+        "recall_masculino": 0.588
+      },
+      "pt_protagonista_masc": {
+        "n": 153,
+        "n_masculino": 139,
+        "auc": 0.664,
+        "acc_balanceada": 0.506,
+        "f1_macro": 0.492,
+        "brier": 0.255,
+        "recall_masculino": 0.799
+      }
+    },
+    "combinado+pesos": {
+      "en": {
+        "n": 19002,
+        "n_masculino": 6541,
+        "auc": 0.862,
+        "acc_balanceada": 0.784,
+        "f1_macro": 0.77,
+        "brier": 0.151,
+        "recall_masculino": 0.781
+      },
+      "pt": {
+        "n": 1310,
+        "n_masculino": 749,
+        "auc": 0.848,
+        "acc_balanceada": 0.764,
+        "f1_macro": 0.763,
+        "brier": 0.162,
+        "recall_masculino": 0.789
+      },
+      "en_protagonista_fem": {
+        "n": 2151,
+        "n_masculino": 263,
+        "auc": 0.73,
+        "acc_balanceada": 0.642,
+        "f1_macro": 0.601,
+        "brier": 0.228,
+        "recall_masculino": 0.464
+      },
+      "en_protagonista_masc": {
+        "n": 796,
+        "n_masculino": 645,
+        "auc": 0.692,
+        "acc_balanceada": 0.607,
+        "f1_macro": 0.609,
+        "brier": 0.264,
+        "recall_masculino": 0.862
+      },
+      "pt_protagonista_fem": {
+        "n": 232,
+        "n_masculino": 34,
+        "auc": 0.769,
+        "acc_balanceada": 0.712,
+        "f1_macro": 0.63,
+        "brier": 0.197,
+        "recall_masculino": 0.676
+      },
+      "pt_protagonista_masc": {
+        "n": 153,
+        "n_masculino": 139,
+        "auc": 0.681,
+        "acc_balanceada": 0.603,
+        "f1_macro": 0.541,
+        "brier": 0.246,
+        "recall_masculino": 0.777
+      }
+    }
+  },
+  "validacao_vereditos": {
+    "en": {
+      "incerto": 0.268,
+      "masculinas_aceitas": 0.61,
+      "masculinas_rejeitadas": 0.112,
+      "femininas_que_passam": 0.104
+    },
+    "pt": {
+      "incerto": 0.411,
+      "masculinas_aceitas": 0.511,
+      "masculinas_rejeitadas": 0.071,
+      "femininas_que_passam": 0.087
+    }
+  },
+  "teste": {
+    "en": {
+      "n": 3319,
+      "n_masculino": 1142,
+      "auc": 0.874,
+      "acc_balanceada": 0.803,
+      "f1_macro": 0.791,
+      "brier": 0.143,
+      "recall_masculino": 0.796
+    },
+    "pt": {
+      "n": 242,
+      "n_masculino": 150,
+      "auc": 0.851,
+      "acc_balanceada": 0.761,
+      "f1_macro": 0.757,
+      "brier": 0.159,
+      "recall_masculino": 0.793
+    },
+    "en_protagonista_fem": {
+      "n": 406,
+      "n_masculino": 49,
+      "auc": 0.731,
+      "acc_balanceada": 0.642,
+      "f1_macro": 0.598,
+      "brier": 0.234,
+      "recall_masculino": 0.469
+    },
+    "en_protagonista_masc": {
+      "n": 149,
+      "n_masculino": 127,
+      "auc": 0.744,
+      "acc_balanceada": 0.695,
+      "f1_macro": 0.684,
+      "brier": 0.23,
+      "recall_masculino": 0.89
+    },
+    "pt_protagonista_fem": {
+      "n": 39,
+      "n_masculino": 6,
+      "auc": 0.576,
+      "acc_balanceada": 0.545,
+      "f1_macro": 0.528,
+      "brier": 0.276,
+      "recall_masculino": 0.333
+    },
+    "pt_protagonista_masc": {
+      "n": 33,
+      "n_masculino": 32,
+      "auc": 0.812,
+      "acc_balanceada": 0.422,
+      "f1_macro": 0.45,
+      "brier": 0.226,
+      "recall_masculino": 0.844
+    }
+  },
+  "teste_baseline_tfidf_en": {
+    "en": {
+      "n": 3319,
+      "n_masculino": 1142,
+      "auc": 0.874,
+      "acc_balanceada": 0.801,
+      "f1_macro": 0.789,
+      "brier": 0.143,
+      "recall_masculino": 0.794
+    },
+    "pt": {
+      "n": 242,
+      "n_masculino": 150,
+      "auc": 0.606,
+      "acc_balanceada": 0.554,
+      "f1_macro": 0.47,
+      "brier": 0.254,
+      "recall_masculino": 0.26
+    },
+    "en_protagonista_fem": {
+      "n": 406,
+      "n_masculino": 49,
+      "auc": 0.715,
+      "acc_balanceada": 0.624,
+      "f1_macro": 0.596,
+      "brier": 0.246,
+      "recall_masculino": 0.408
+    },
+    "en_protagonista_masc": {
+      "n": 149,
+      "n_masculino": 127,
+      "auc": 0.792,
+      "acc_balanceada": 0.732,
+      "f1_macro": 0.704,
+      "brier": 0.211,
+      "recall_masculino": 0.874
+    },
+    "pt_protagonista_fem": {
+      "n": 39,
+      "n_masculino": 6,
+      "auc": 0.379,
+      "acc_balanceada": 0.508,
+      "f1_macro": 0.508,
+      "brier": 0.3,
+      "recall_masculino": 0.167
+    },
+    "pt_protagonista_masc": {
+      "n": 33,
+      "n_masculino": 32,
+      "auc": 1.0,
+      "acc_balanceada": 0.578,
+      "f1_macro": 0.17,
+      "brier": 0.208,
+      "recall_masculino": 0.156
+    }
+  },
+  "teste_vereditos": {
+    "en": {
+      "incerto": 0.256,
+      "masculinas_aceitas": 0.637,
+      "masculinas_rejeitadas": 0.108,
+      "femininas_que_passam": 0.089
+    },
+    "pt": {
+      "incerto": 0.417,
+      "masculinas_aceitas": 0.54,
+      "masculinas_rejeitadas": 0.053,
+      "femininas_que_passam": 0.076
+    },
+    "protagonista_fem": {
+      "incerto": 0.274,
+      "masculinas_aceitas": 0.291,
+      "masculinas_rejeitadas": 0.345,
+      "femininas_que_passam": 0.085
+    },
+    "protagonista_masc": {
+      "incerto": 0.231,
+      "masculinas_aceitas": 0.748,
+      "masculinas_rejeitadas": 0.044,
+      "femininas_que_passam": 0.348
+    }
+  },
+  "teste_calibracao": [
+    {
+      "faixa": "(0.0, 0.2]",
+      "n": 710,
+      "previsto": 0.09,
+      "real": 0.1
+    },
+    {
+      "faixa": "(0.2, 0.4]",
+      "n": 536,
+      "previsto": 0.3,
+      "real": 0.26
+    },
+    {
+      "faixa": "(0.4, 0.6]",
+      "n": 508,
+      "previsto": 0.5,
+      "real": 0.52
+    },
+    {
+      "faixa": "(0.6, 0.8]",
+      "n": 647,
+      "previsto": 0.71,
+      "real": 0.72
+    },
+    {
+      "faixa": "(0.8, 1.0]",
+      "n": 1160,
+      "previsto": 0.91,
+      "real": 0.9
+    }
+  ],
+  "teste_por_pais": {
+    "JP": {
+      "n": 3316,
+      "n_masculino": 1265,
+      "auc": 0.874,
+      "acc_balanceada": 0.801,
+      "f1_macro": 0.794,
+      "brier": 0.143,
+      "recall_masculino": 0.797,
+      "incerto": 0.268,
+      "masculinas_aceitas": 0.626,
+      "masculinas_rejeitadas": 0.099,
+      "femininas_que_passam": 0.087
+    },
+    "KR": {
+      "n": 154,
+      "n_masculino": 11,
+      "auc": 0.865,
+      "acc_balanceada": 0.78,
+      "f1_macro": 0.635,
+      "brier": 0.152,
+      "recall_masculino": 0.727,
+      "incerto": 0.247,
+      "masculinas_aceitas": 0.545,
+      "masculinas_rejeitadas": 0.182,
+      "femininas_que_passam": 0.077
+    },
+    "CN": {
+      "n": 91,
+      "n_masculino": 16,
+      "auc": 0.807,
+      "acc_balanceada": 0.762,
+      "f1_macro": 0.69,
+      "brier": 0.18,
+      "recall_masculino": 0.75,
+      "incerto": 0.253,
+      "masculinas_aceitas": 0.688,
+      "masculinas_rejeitadas": 0.25,
+      "femininas_que_passam": 0.133
+    }
+  },
+  "teste_por_formato": {
+    "MANGA": {
+      "n": 992,
+      "n_masculino": 310,
+      "auc": 0.88,
+      "acc_balanceada": 0.803,
+      "f1_macro": 0.782,
+      "brier": 0.139,
+      "recall_masculino": 0.806
+    },
+    "ONE_SHOT": {
+      "n": 98,
+      "n_masculino": 24,
+      "auc": 0.751,
+      "acc_balanceada": 0.636,
+      "f1_macro": 0.607,
+      "brier": 0.207,
+      "recall_masculino": 0.583
+    }
+  },
+  "teste_protagonista": {
+    "en": {
+      "n": 555,
+      "n_masculino": 149,
+      "auc": 0.921,
+      "acc_balanceada": 0.859,
+      "f1_macro": 0.833,
+      "brier": 0.107,
+      "recall_masculino": 0.859
+    },
+    "pt": {
+      "n": 72,
+      "n_masculino": 33,
+      "auc": 0.868,
+      "acc_balanceada": 0.773,
+      "f1_macro": 0.763,
+      "brier": 0.153,
+      "recall_masculino": 0.879
+    }
+  },
+  "versoes": {
+    "scikit-learn": "1.9.1",
+    "sentence-transformers": "6.3.0",
+    "torch": "2.16.0+cpu"
+  },
+  "palavras_masculino": [
+    "his",
+    "san",
+    "he",
+    "comedy",
+    "beautiful girl",
+    "girl",
+    "jump",
+    "girlfriend",
+    "his life",
+    "protagonist",
+    "girls",
+    "beautiful",
+    "strongest",
+    "finds himself",
+    "hero",
+    "comic",
+    "school boy",
+    "him",
+    "on his",
+    "which",
+    "of",
+    "alien",
+    "childhood friend",
+    "with his",
+    "his school",
+    "author",
+    "he was",
+    "day he",
+    "battle",
+    "japan",
+    "an",
+    "the strongest",
+    "himself",
+    "in his",
+    "succubus",
+    "war",
+    "skills",
+    "people",
+    "of the",
+    "him to"
+  ],
+  "palavras_feminino": [
+    "her",
+    "she",
+    "handsome",
+    "prince",
+    "love",
+    "of her",
+    "boyfriend",
+    "guy",
+    "kiss",
+    "heart",
+    "no",
+    "always",
+    "duke",
+    "boys",
+    "when she",
+    "marriage",
+    "wedding",
+    "she meets",
+    "brother",
+    "brothers",
+    "finds herself",
+    "when",
+    "romance",
+    "herself",
+    "on her",
+    "in her",
+    "otome",
+    "otome game",
+    "ni",
+    "her life",
+    "but",
+    "the handsome",
+    "her parents",
+    "daughter",
+    "kun",
+    "villainess",
+    "man",
+    "guys",
+    "playboy",
+    "popular"
+  ]
+}

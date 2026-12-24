@@ -1,0 +1,8 @@
+.icones { display: inline-grid; flex: none; place-items: center; }
+.icones svg { grid-area: 1 / 1; transition: opacity var(--tempo-saida) var(--curva-saida); }
+.icones [data-atual="false"] { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .icones svg { transition: opacity var(--tempo-entrada) var(--curva-saida), transform var(--tempo-entrada) var(--curva-saida); }
+  .icones [data-atual="false"] { transform: scale(0.5); }
+}

@@ -1,0 +1,2 @@
+# As versões ficam em um lugar só: o requirements.txt da raiz.
+-r ../../requirements.txt
