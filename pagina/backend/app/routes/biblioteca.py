@@ -40,7 +40,7 @@ def postForaDoMihon():
     corpo = request.get_json(silent=True)
     corpo = corpo if isinstance(corpo, dict) else {}
     titulo, guardar = corpo.get('titulo'), corpo.get('guardar')
-    if not isinstance(titulo, str) or type(guardar) is not bool:
+    if not isinstance(titulo, str) or type(guardar) is not bool or type(corpo.get('id_anilist')) not in (int, type(None)):
         return jsonify({'erro': 'Obra inválida.'}), 400
     if not biblioteca.mudar_fora_do_mihon(titulo, corpo.get('id_anilist'), guardar):
         return jsonify({'erro': 'Esta obra não está mais entre as que saíram do Mihon.'}), 404

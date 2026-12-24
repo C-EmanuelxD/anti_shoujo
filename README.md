@@ -10,7 +10,7 @@ pelo seu gosto e organiza sua biblioteca do Mihon.
 - `pagina/backend/`: API em Flask
 - `pagina/frontend/`: página em React
 - `modelos/`: modelo treinado e `metricas.json`
-- `data/`: dados coletados e sua biblioteca (criada no uso, fora do repositório)
+- `data/`: criada no uso, fora do repositório. `biblioteca.db` (SQLite) guarda sua biblioteca, as notas, a sincronização e o histórico de mudanças; o resto são dados coletados
 - `mihon_data/`: backups do Mihon (`.tachibk`), fora do repositório. Não publique: o backup pode conter dados de login das fontes
 - `tests/`: testes automáticos
 
@@ -80,6 +80,7 @@ não existe**: por enquanto só o lado da página está pronto.
 - O que sair do Mihon continua na página, com a nota, até você remover.
 - Um envio com menos da metade das obras ou das notas é recusado, a menos que o app confirme.
 - Um backup mais antigo que a última sincronização é ignorado.
+- Cada mudança de nota, entrada ou saída fica anotada na tabela `historico` do banco. Ela ainda não aparece na página.
 - O PC precisa estar ligado, com a página aberta no terminal, e no mesmo Wi-Fi. A conexão não é
   criptografada: use só em redes de confiança.
 
@@ -131,3 +132,7 @@ venv\Scripts\python src\treino.py
 venv\Scripts\python -m pytest tests
 ```
 Para baixar dados novos, apague `data/cache` antes da coleta.
+
+## Licença
+Copyright 2025-2026 C-EmanuelxD. Código sob a [Apache License 2.0](LICENSE), a mesma do Mihon.
+Sinopses, capas e nomes das obras pertencem aos seus autores.

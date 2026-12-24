@@ -43,7 +43,7 @@ def cliente(monkeypatch, tmp_path):
     monkeypatch.setattr(analise, "classificar", lambda t: {"veredito": "incerto", "prob_publico_feminino": 0.5})
     monkeypatch.setattr(analise, "limites_incerto", lambda: [0.3, 0.7])
     monkeypatch.setattr(analise.leitura_gemini, "disponivel", lambda: False)  # testes nunca usam a internet
-    monkeypatch.setattr(analise.minha_biblioteca, "ARQUIVO", tmp_path / "minha.json")
+    monkeypatch.setattr(analise.biblioteca.banco, "BANCO", tmp_path / "biblioteca.db")
     monkeypatch.setattr(analise.minha_biblioteca, "_do_mihon", lambda: [
         {"titulo": "Do Mihon", "id_anilist": 900, "categorias": ["droped hard", "B"], "na_biblioteca": True,
          "capitulos_lidos": 7, "anilist": None, "descricao": "d"}])

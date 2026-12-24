@@ -1,4 +1,4 @@
-"""Liga cada obra do backup do Mihon à AniList. Gera data/biblioteca.json.
+"""Liga cada obra do backup do Mihon à AniList e guarda no banco (`banco.py`).
 
 Só títulos e IDs são enviados. Notas e histórico ficam no computador.
 """
@@ -13,17 +13,16 @@ from difflib import SequenceMatcher
 
 import requests
 
+import banco
 from mihon import backup_mais_recente, ler_backup
-from monta_dataset import PASTA_CACHE, PASTA_DADOS, URL_ANILIST, com_cache, requisitar
+from monta_dataset import PASTA_CACHE, URL_ANILIST, com_cache, requisitar
 from pre_proc import BASE, id_anilist_da_base, linhas_da_base
 
-BIBLIOTECA = PASTA_DADOS / "biblioteca.json"
 SEMELHANCA_MINIMA = 0.85
 VERSAO = 3  # aumente ao mudar a ligação, para o backup ser relido
 PAUSA = 2.1  # limite observado: 30 requisições/min
 
 atualizando = threading.Lock()  # uma atualização por vez, do backup ou do app
-_arquivo = threading.Lock()  # só durante ler, mudar e gravar
 
 CAMPOS = """id title { romaji english } synonyms genres tags { name rank }
   countryOfOrigin popularity meanScore format chapters status siteUrl isAdult
@@ -183,15 +182,10 @@ def data_do_backup(caminho):
         return caminho.stat().st_mtime
 
 
-def guardada():
-    """O arquivo inteiro. `dados_de` só existe depois da primeira sincronização com o app."""
-    vazia = {"backup": None, "dados_de": None, "obras": []}
-    return {**vazia, **json.loads(BIBLIOTECA.read_text(encoding="utf-8"))} if BIBLIOTECA.exists() else vazia
-
-
-def marca_do_arquivo():
-    """Muda sempre que a biblioteca é regravada."""
-    return str(BIBLIOTECA.stat().st_mtime_ns) if BIBLIOTECA.exists() else None
+def situacao():
+    """Do que é feita a biblioteca. `dados_de` só existe depois da primeira sincronização com o app."""
+    with banco.abrir() as con:
+        return {c: banco.ler_estado(con, c) for c in ("backup", "dados_de", "versao")}
 
 
 class _Grupo:
@@ -227,37 +221,31 @@ def juntar(novas, anteriores):
     return [o for o in novas if o["na_biblioteca"] or o not in repetidas] + sairam + historico
 
 
-def _gravar(dados):
-    tmp = BIBLIOTECA.with_suffix(".tmp")
-    tmp.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(BIBLIOTECA)
-
-
-def gravar(obras, marca, dados_de=None):
-    with _arquivo:
+def gravar(obras, marca, dados_de=None, origem="backup"):
+    with banco.abrir(escrever=True) as con:
+        anteriores = banco.ler_obras(con)
         if dados_de is not None:
-            obras = juntar(obras, guardada()["obras"])
-        _gravar({"backup": marca, "dados_de": dados_de, "obras": obras})
+            obras = juntar(obras, anteriores)
+        banco.gravar_obras(con, obras)
+        banco.anotar_diferencas(con, anteriores, obras, origem)
+        banco.gravar_estado(con, backup=marca, dados_de=dados_de)
 
 
 def mudar_fora_do_mihon(titulo, id_anilist, guardar):
     """Tira da biblioteca, ou devolve, uma obra que já saiu do Mihon. A nota continua valendo."""
     de, para = ("tirada_daqui", "fora_do_mihon") if guardar else ("fora_do_mihon", "tirada_daqui")
-    with _arquivo:
-        dados = guardada()
-        alvos = [o for o in dados["obras"] if o.get(de) and (o["titulo"], o["id_anilist"]) == (titulo, id_anilist)]
-        for o in alvos:
-            o.pop(de)
-            o.update({para: True, "na_biblioteca": guardar})
-        if alvos:
-            _gravar(dados)
-    return bool(alvos)
+    with banco.abrir(escrever=True) as con:
+        mudou = con.execute("UPDATE obras SET situacao = ?, na_biblioteca = ? WHERE situacao = ? AND titulo = ? AND id_anilist IS ?",
+                            (para, guardar, de, titulo, id_anilist)).rowcount > 0
+        if mudou:
+            banco.marcar_mudanca(con)
+    return mudou
 
 
 def atualizar():
     """Relê o backup mais recente. Devolve False se ele não traz nada novo."""
     arquivo = backup_mais_recente()
-    marca, atual = assinatura(arquivo), guardada()
+    marca, atual = assinatura(arquivo), situacao()
     if atual["backup"] == marca:
         return False
     data = data_do_backup(arquivo) if atual["dados_de"] else None
@@ -278,9 +266,10 @@ def nome_exibido(obra):
 
 
 def carregar():
-    if not BIBLIOTECA.exists():
-        raise FileNotFoundError("Biblioteca não encontrada. Rode: python src/biblioteca.py")
-    return json.loads(BIBLIOTECA.read_text(encoding="utf-8"))["obras"]
+    with banco.abrir() as con:
+        if banco.ler_estado(con, "backup") is None:
+            raise FileNotFoundError("Biblioteca não encontrada. Rode: python src/biblioteca.py")
+        return banco.ler_obras(con)
 
 
 if __name__ == "__main__":

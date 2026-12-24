@@ -15,14 +15,12 @@ import time
 
 import requests
 
+import banco
 import biblioteca
 import gosto
 import minha_biblioteca
 from mihon import CATEGORIA_A_LER, nota_das_categorias
-from monta_dataset import PASTA_DADOS
 
-CONFIG = PASTA_DADOS / "sincronizacao.json"
-RECEBIDO = PASTA_DADOS / "mihon_recebido.json"
 VERSAO = 1  # aumente se o formato trocado com o app mudar
 MAX_OBRAS = 20000
 MAX_SINOPSE = 20000
@@ -37,26 +35,23 @@ class QuedaSuspeita(Exception):
     """A foto recebida perdeu obras ou notas demais em relação à anterior."""
 
 
-def _ler(arquivo, padrao):
-    return json.loads(arquivo.read_text(encoding="utf-8")) if arquivo.exists() else padrao
-
-
-def _gravar(arquivo, dados):
-    tmp = arquivo.with_suffix(".tmp")
-    tmp.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
-    tmp.replace(arquivo)
+def _recebido():
+    """A última foto enviada pelo app."""
+    with banco.abrir() as con:
+        return banco.ler_estado(con, "recebido")
 
 
 # --- Conexão -----------------------------------------------------------------
 
 def config():
-    return {"ligada": False, "senha": None, "ultima": None, **_ler(CONFIG, {})}
+    with banco.abrir() as con:
+        return {c: banco.ler_estado(con, c, padrao) for c, padrao in (("ligada", False), ("senha", None), ("ultima", None))}
 
 
 def _mudar_config(**novos):
-    dados = {**config(), **novos}
-    _gravar(CONFIG, dados)
-    return dados
+    with banco.abrir(escrever=True) as con:
+        banco.gravar_estado(con, **novos)
+    return config()
 
 
 def nova_senha():
@@ -119,7 +114,8 @@ def validar(corpo):
 
 def _conferir_queda(novas):
     """Um app recém-instalado, ainda sem o backup, apagaria as notas daqui."""
-    antes = [o for o in biblioteca.guardada()["obras"] if o["na_biblioteca"] and not o.get("fora_do_mihon")]
+    with banco.abrir() as con:
+        antes = [o for o in banco.ler_obras(con) if o["na_biblioteca"] and not o.get("fora_do_mihon")]
     agora = [o for o in novas if o["na_biblioteca"]]
     for nome, tinha, tem in (("obras", len(antes), len(agora)),
                              ("notas", sum(o["nota"] is not None for o in antes),
@@ -148,8 +144,7 @@ def receber(corpo):
     resumo = hashlib.sha256(json.dumps(novas, sort_keys=True).encode()).hexdigest()
     agora = time.time()
     with _trava:
-        _gravar(RECEBIDO, {"marca": f"{biblioteca.VERSAO}:app:{resumo}", "em": agora, "obras": novas})
-        _mudar_config(ultima=agora)
+        _mudar_config(ultima=agora, recebido={"marca": f"{biblioteca.VERSAO}:app:{resumo}", "em": agora, "obras": novas})
         _iniciar()
     return {"versao": VERSAO, "recebidas": len(novas), "para_adicionar": para_adicionar(novas)}
 
@@ -157,17 +152,17 @@ def receber(corpo):
 # --- Processamento -----------------------------------------------------------
 
 def _processar(recebido):
-    if biblioteca.guardada()["backup"] != recebido["marca"]:
+    if biblioteca.situacao()["backup"] != recebido["marca"]:
         with requests.Session() as sessao:
             novas = biblioteca.ligar(recebido["obras"], sessao)
-        biblioteca.gravar(novas, recebido["marca"], recebido["em"])
+        biblioteca.gravar(novas, recebido["marca"], recebido["em"], origem="app")
     minha_biblioteca.entregar()
     gosto.montar_se_mudou()
 
 
 def _trabalhar():
     while True:
-        recebido = _ler(RECEBIDO, None)
+        recebido = _recebido()
         erro = None
         if recebido:
             try:
@@ -178,7 +173,7 @@ def _trabalhar():
                 erro = "Não foi possível atualizar a biblioteca. A próxima sincronização tenta de novo."
         with _trava:
             # Outra foto pode ter chegado durante o processamento.
-            if (_ler(RECEBIDO, None) or {}).get("em") == (recebido or {}).get("em"):
+            if (_recebido() or {}).get("em") == (recebido or {}).get("em"):
                 _situacao.update(trabalhando=False, erro=erro)
                 return
 
@@ -191,8 +186,8 @@ def _iniciar():
 
 def retomar():
     """Termina o que ficou pela metade quando a página foi fechada."""
-    recebido = _ler(RECEBIDO, None)
-    if recebido and recebido["em"] > (biblioteca.guardada()["dados_de"] or 0):
+    recebido = _recebido()
+    if recebido and recebido["em"] > (biblioteca.situacao()["dados_de"] or 0):
         with _trava:
             _iniciar()
 
@@ -201,4 +196,4 @@ def situacao():
     c = config()
     return {"ligada": c["ligada"], "senha": c["senha"] if c["ligada"] else None, "ultima": c["ultima"],
             "trabalhando": _situacao["trabalhando"], "erro": _situacao["erro"],
-            "faltam_no_app": len(para_adicionar()), "biblioteca": biblioteca.marca_do_arquivo()}
+            "faltam_no_app": len(para_adicionar()), "biblioteca": biblioteca.situacao()["versao"]}

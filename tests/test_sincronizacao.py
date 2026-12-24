@@ -29,10 +29,7 @@ def anilist(id):
 
 @pytest.fixture
 def mundo(monkeypatch, tmp_path):
-    monkeypatch.setattr(sinc, "CONFIG", tmp_path / "config.json")
-    monkeypatch.setattr(sinc, "RECEBIDO", tmp_path / "recebido.json")
-    monkeypatch.setattr(biblioteca, "BIBLIOTECA", tmp_path / "biblioteca.json")
-    monkeypatch.setattr(minha_biblioteca, "ARQUIVO", tmp_path / "minha.json")
+    monkeypatch.setattr(biblioteca.banco, "BANCO", tmp_path / "biblioteca.db")
     monkeypatch.setattr(sinc, "_situacao", {"trabalhando": False, "erro": None})
     monkeypatch.setattr(biblioteca, "ligar", lambda obras, s: [{**o, "anilist": None} for o in obras])
     monkeypatch.setattr(biblioteca, "detalhar", lambda s, ids: {i: anilist(i) for i in ids})
@@ -137,7 +134,7 @@ def test_backup_antigo_nao_desfaz_a_sincronizacao(mundo, monkeypatch, tmp_path):
     arquivo.write_bytes(b"x")
     os.utime(arquivo)  # copiado agora, mas o nome diz que é antigo
     monkeypatch.setattr(biblioteca, "backup_mais_recente", lambda: arquivo)
-    monkeypatch.setattr(biblioteca, "ler_backup", lambda a: [{**do_app("A", ["D"], 1), "nota": 1, "descricao": ""}])
+    monkeypatch.setattr(biblioteca, "ler_backup", lambda a: [{**do_app("A", ["D"], 1), "nota": 1, "descricao": "", "generos": []}])
     assert biblioteca.atualizar() is False and linhas()["A"] == ("mihon", "S")
     novo = arquivo.rename(tmp_path / "app.mihon_2099-01-01_10-00.tachibk")
     monkeypatch.setattr(biblioteca, "backup_mais_recente", lambda: novo)
@@ -160,7 +157,7 @@ def test_perfil_so_muda_com_o_que_pesa(mundo):
 def test_dados_invalidos_nao_sao_guardados(mundo, corpo):
     with pytest.raises(ValueError):
         sinc.receber(corpo)
-    assert not sinc.RECEBIDO.exists()
+    assert sinc._recebido() is None
 
 
 def test_porta_do_celular_exige_senha_e_so_sincroniza(mundo):
