@@ -36,13 +36,12 @@ def cliente(monkeypatch, tmp_path):
         return (OBRAS[nome], 200) if nome in OBRAS else ({}, 404)
 
     monkeypatch.setattr(rotas, "obra_request", buscar)
-    monkeypatch.setattr(analise, "classificar_varios", lambda ts: [
+    monkeypatch.setattr(analise.veredito, "classificar_varios", lambda ts: [
         {"prob_publico_feminino": 0.9, "prob_protagonista_feminina": 0.9, "veredito": "feminino", "aviso": None}
         for _ in ts])
-    monkeypatch.setattr(analise.publico, "carregar", lambda: {"demografia": {}, "leitores": {}, "limites": None})
-    monkeypatch.setattr(analise, "classificar", lambda t: {"veredito": "incerto", "prob_publico_feminino": 0.5})
-    monkeypatch.setattr(analise, "limites_incerto", lambda: [0.3, 0.7])
-    monkeypatch.setattr(analise.leitura_gemini, "disponivel", lambda: False)  # testes nunca usam a internet
+    monkeypatch.setattr(analise.veredito.publico, "carregar", lambda: {"demografia": {}, "leitores": {}, "limites": None})
+    monkeypatch.setattr(analise.veredito, "limites_incerto", lambda: [0.3, 0.7])
+    monkeypatch.setattr(analise.veredito.leitura_gemini, "disponivel", lambda: False)  # testes nunca usam a internet
     monkeypatch.setattr(analise.biblioteca.banco, "BANCO", tmp_path / "biblioteca.db")
     monkeypatch.setattr(analise.minha_biblioteca, "_do_mihon", lambda: [
         {"titulo": "Do Mihon", "id_anilist": 900, "categorias": ["droped hard", "B"], "na_biblioteca": True,
@@ -61,11 +60,12 @@ def test_demografia_oficial_vence_e_protagonista_nao_reprova(cliente):
     assert r[2]["tags_filtradas"] == ["Harem"]
     assert (r[0]["pais"], r[0]["generos"]) == ("KR", ["Romance"])
     assert (r[1]["pais"], r[3]["generos"]) == (None, ["Action"])  # sem país, a página só não mostra o tipo
+    assert [o["reprovada"] for o in r] == [False, True, True, False]  # fora do romance, a sinopse não basta
     assert "Não é romance" in r[3]["aviso"] and r[0]["aviso"] is None
 
 
 def test_ordem_das_fontes_do_veredito(cliente, sorteio, monkeypatch):
-    monkeypatch.setattr(analise.publico, "carregar", lambda: {
+    monkeypatch.setattr(analise.veredito.publico, "carregar", lambda: {
         "demografia": {3: ["Seinen"], 2: ["Shounen"]}, "leitores": {1: 0.99, 3: 0.99, 4: 0.05}, "limites": [0.2, 0.8]})
     r = cliente.get("/obras", query_string={"nomes": "homem\nmulher\nmanhwa\nacao"}).get_json()["obras"]
     assert [(o["veredito"], o["origem_veredito"], o["demografia"]) for o in r] == [
@@ -77,7 +77,7 @@ def test_ordem_das_fontes_do_veredito(cliente, sorteio, monkeypatch):
 
 
 def test_sortear_oculta_por_quem_le_fora_do_romance(sorteio, monkeypatch):
-    monkeypatch.setattr(analise.publico, "carregar", lambda: {
+    monkeypatch.setattr(analise.veredito.publico, "carregar", lambda: {
         "demografia": {}, "leitores": {2: 0.1, 3: 0.95}, "limites": [0.2, 0.8]})
     assert {o["id"] for o in sorteio().get_json()["obras"]} == {1, 2}
 
@@ -90,8 +90,8 @@ def test_gemini_so_le_obras_que_dependem_da_sinopse(cliente, monkeypatch):
         for a in analises:
             a.update(prob_publico_feminino=0.1, veredito="masculino", limites=[0.4, 0.6], motivo_gemini="m")
         return analises
-    monkeypatch.setattr(analise.leitura_gemini, "reforcar", reforcar)
-    monkeypatch.setattr(analise.publico, "carregar", lambda: {
+    monkeypatch.setattr(analise.veredito.leitura_gemini, "reforcar", reforcar)
+    monkeypatch.setattr(analise.veredito.publico, "carregar", lambda: {
         "demografia": {}, "leitores": {4: 0.9}, "limites": [0.2, 0.8]})
     r = cliente.get("/obras", query_string={"nomes": "homem\nmulher\nmanhwa\nacao"}).get_json()["obras"]
     assert pedidos == [1]  # só o manhwa: os outros têm demografia ou leitores

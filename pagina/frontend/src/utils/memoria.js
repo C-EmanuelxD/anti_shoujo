@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
-const CHAVE = "anti-shoujo:telas:2"
+const CHAVE = "anti-shoujo:telas:3"
 const Memoria = createContext(null)
 
 function ler(){

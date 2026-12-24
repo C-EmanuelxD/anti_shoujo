@@ -155,6 +155,18 @@ test("limpar a lista pode ser desfeito, e o erro leva ao campo", async () => {
     expect(screen.getByText("1 obra para ler")).toBeTruthy()
 })
 
+test("Filtrar só oculta o que o servidor reprovou", async () => {
+    const mulheres = {veredito: "feminino", origem_veredito: "texto", tags_filtradas: []}
+    listarObras.mockReset().mockResolvedValue({status: true, nao_encontradas: [], falhas: [],
+        obras: [{...obra(5), ...mulheres, reprovada: true}, {...obra(6), ...mulheres, reprovada: false}]})
+    render(<App tela={<Filtro/>}/>)
+    fireEvent.change(screen.getByRole("textbox"), {target: {value: "Obra 5\nObra 6"}})
+    fireEvent.click(screen.getByText("Filtrar 2 obras"))
+    await screen.findByText("1 obra para ler")
+    fireEvent.click(screen.getByLabelText("Ocultar voltadas a mulheres"))
+    expect(screen.getByText("2 obras para ler")).toBeTruthy()
+})
+
 test("a porcentagem fala do lado do veredito", () => {
     const { rerender } = render(<Regua analise={{...obra(1), prob_leitores: 0.01}}/>)
     expect(screen.getByText(/99% de chance de ser para homens/)).toBeTruthy()

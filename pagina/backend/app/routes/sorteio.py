@@ -1,7 +1,6 @@
 from flask import Blueprint, jsonify, request
-from models.obraModel import Obra
 from services.analise import (
-    analisar_obras, atualizar_biblioteca, biblioteca, carregar_sorteio, minha_biblioteca, montar_se_mudou, nome_exibido,
+    apresentar, atualizar_biblioteca, biblioteca, carregar_sorteio, minha_biblioteca, montar_se_mudou, nome_exibido,
     sortear,
 )
 
@@ -16,18 +15,12 @@ def _ligado(nome):
 
 
 def _oculta(obra, ocultar_femininas, filtrar_tags):
-    # Fora do romance, o veredito pela sinopse é só um palpite.
-    confiavel = obra['origem_veredito'] != 'texto' or 'Romance' in obra['generos']
-    return (ocultar_femininas and confiavel and obra['veredito'] == 'feminino') or \
-        (filtrar_tags and bool(obra['tags_filtradas']))
+    return (ocultar_femininas and obra['reprovada']) or (filtrar_tags and bool(obra['tags_filtradas']))
 
 
 def _preparar(brutas):
-    obras = [Obra.transformarDict(b) for b in brutas]
-    analises = analisar_obras(obras, [dict(b['previsao']) for b in brutas])
-    return [{**o.getObra(), **a, 'nome': nome_exibido(b), 'z': b['z'],
-             'afinidade': b['afinidade'], 'motivo': b['motivo']}
-            for o, a, b in zip(obras, analises, brutas)]
+    return [{**o, 'nome': nome_exibido(b), 'z': b['z'], 'afinidade': b['afinidade'], 'motivo': b['motivo']}
+            for o, b in zip(apresentar(brutas, [b['previsao'] for b in brutas]), brutas)]
 
 
 @sorteio_bp.route('/sortear', methods=['GET'])

@@ -95,9 +95,12 @@ Ao adicionar uma delas, o app deve passar a enviá-la com o mesmo `id_anilist`; 
 Erros: 400 dados inválidos, 401 senha, 409 queda suspeita (reenvie com `"confirmar": true` se a pessoa confirmar).
 
 ## De onde vem o veredito de uma obra
+A regra fica em `src/veredito.py` e vale para todas as telas:
 1. Demografia oficial, da AniList ou da base `obter_base_mangas`.
 2. Quem lê a obra (`data/publico.json`, gerado por `src/publico.py`).
 3. A sinopse, quando não há nenhum dos dois. É o caso de "Analisar sinopse".
+
+Fora do romance, a sinopse sozinha é só um palpite: a obra aparece com aviso, mas não é ocultada.
 
 ### Gemini (opcional)
 Com `GEMINI_API_KEY=...` no arquivo `.env` da raiz, o Gemini também lê a sinopse

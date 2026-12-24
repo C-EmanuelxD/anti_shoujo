@@ -28,6 +28,12 @@ def limites_incerto():
     return list(carregar()["limites"])
 
 
+def pela_probabilidade(p, limites):
+    """`p` é a chance de ser para mulheres. Os limites já pertencem ao veredito."""
+    baixo, alto = limites
+    return MASCULINO if p <= baixo else FEMININO if p >= alto else INCERTO
+
+
 def _aviso(texto):
     if len(texto.split()) < PALAVRAS_CONFIAVEIS:
         return "Texto curto: resultado pouco confiável."
@@ -50,13 +56,12 @@ def classificar_varios(textos, embutir=gerar_embeddings):
         return saida
     usados = [limpos[i] for i in validos]
     E = embutir(usados)
-    baixo, alto = m["limites"]
     for i, t, pub, prot in zip(validos, usados, m["publico"].prob(usados, E),
                                m["protagonista"].prob(usados, E)):
         saida[i] = {
             "prob_publico_feminino": round(float(pub), 3),
             "prob_protagonista_feminina": round(float(prot), 3),
-            "veredito": MASCULINO if pub <= baixo else FEMININO if pub >= alto else INCERTO,
+            "veredito": pela_probabilidade(pub, m["limites"]),
             "aviso": _aviso(t),
         }
     return saida

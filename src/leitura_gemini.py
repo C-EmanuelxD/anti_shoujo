@@ -13,7 +13,7 @@ from functools import lru_cache
 import numpy as np
 
 import gemini
-from classificador import FEMININO, INCERTO, MASCULINO
+from classificador import pela_probabilidade
 from modelo import PASTA_MODELOS
 
 ARQUIVO = PASTA_MODELOS / "gemini.json"
@@ -98,10 +98,9 @@ def reforcar(textos, analises, **opcoes):
                 faltam.append(i)
                 continue
             p = float(juntar(analises[i]["prob_publico_feminino"], r["prob"], ajuste))
-            baixo, alto = ajuste["limites"]
             analises[i].update(
                 prob_publico_feminino=round(p, 3), limites=ajuste["limites"], motivo_gemini=r["motivo"],
-                veredito=MASCULINO if p <= baixo else FEMININO if p >= alto else INCERTO)
+                veredito=pela_probabilidade(p, ajuste["limites"]))
         validos = faltam
     return analises
 

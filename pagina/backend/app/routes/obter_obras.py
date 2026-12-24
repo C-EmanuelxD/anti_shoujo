@@ -1,7 +1,6 @@
 from flask import Blueprint, jsonify, request
 from api.obras_request import obra_request
-from models.obraModel import Obra
-from services.analise import analisar_obras, analisar_texto, minha_biblioteca
+from services.analise import apresentar, minha_biblioteca, veredito
 
 obras_bp = Blueprint('obras', __name__)
 
@@ -25,17 +24,15 @@ def getObras():
             print(f"Falha ao buscar {nome}: {e}")
             status = 500
         if status == 200:
-            obra = Obra.transformarDict(dados)
-            encontradas[obra.id] = obra
+            encontradas[dados['id']] = dados
         elif status == 404:
             nao_encontradas.append(nome)
         else:
             falhas.append(nome)
 
-    obras = list(encontradas.values())
     guardadas = minha_biblioteca.situacoes()
     return jsonify({
-        'obras': [{**o.getObra(), **a, 'biblioteca': guardadas.get(o.id)} for o, a in zip(obras, analisar_obras(obras))],
+        'obras': [{**o, 'biblioteca': guardadas.get(o['id'])} for o in apresentar(list(encontradas.values()))],
         'nao_encontradas': nao_encontradas,
         'falhas': falhas,
     })
@@ -49,4 +46,4 @@ def postClassificar():
         return jsonify({'erro': 'Envie um texto não vazio.'}), 400
     if len(texto) > MAX_CARACTERES:
         return jsonify({'erro': f'O texto passa de {MAX_CARACTERES} caracteres.'}), 400
-    return jsonify(analisar_texto(texto))
+    return jsonify(veredito.da_sinopse(texto))

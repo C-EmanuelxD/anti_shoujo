@@ -50,7 +50,7 @@ function Filtro(){
 
     function motivos(obra){
         const lista = []
-        if(ocultar.femininas && obra.veredito === "feminino"){
+        if(ocultar.femininas && obra.reprovada){
             const fonte = obra.origem_veredito === "leitores" ? "por quem lê" : "pela sinopse"
             lista.push({
                 tipo: "publico",
